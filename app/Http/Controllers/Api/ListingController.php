@@ -1,0 +1,175 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ListingRequest;
+use App\Http\Resources\ListingResource;
+use App\Models\Listing;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+
+class ListingController extends Controller
+{
+    private const MAX_PHOTOS = 6;
+
+    /** Public search: filters, radius search, map-bounds search, sorting. */
+    public function index(Request $request)
+    {
+        $f = $request->validate([
+            'q'         => 'nullable|string|max:100',
+            'type'      => 'nullable|in:' . implode(',', array_keys(Listing::TYPES)),
+            'gender'    => 'nullable|in:male,female',
+            'min_price' => 'nullable|integer|min:0',
+            'max_price' => 'nullable|integer|min:0',
+            'amenities'   => 'nullable|array',
+            'amenities.*' => 'string|max:50',
+            'available' => 'nullable|boolean',
+            'lat'       => 'nullable|numeric|between:-90,90|required_with:lng',
+            'lng'       => 'nullable|numeric|between:-180,180|required_with:lat',
+            'radius'    => 'nullable|numeric|min:0.1|max:50',      // km
+            'south'     => 'nullable|numeric', 'north' => 'nullable|numeric',
+            'west'      => 'nullable|numeric', 'east'  => 'nullable|numeric',
+            'sort'      => 'nullable|in:newest,price_asc,price_desc,rating,nearest',
+            'per_page'  => 'nullable|integer|min:1|max:200',
+        ]);
+
+        $hasPoint = isset($f['lat'], $f['lng']);
+        $sort = $f['sort'] ?? 'newest';
+
+        $query = Listing::query()->approved();
+
+        if ($hasPoint) {
+            $query->near((float) $f['lat'], (float) $f['lng'], (float) ($f['radius'] ?? 5));
+        }
+
+        $query->with(['photos', 'amenities'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
+            ->filter($f);
+
+        match (true) {
+            $sort === 'nearest' && $hasPoint => $query->orderBy('distance_km'),
+            $sort === 'price_asc'            => $query->orderBy('price_min'),
+            $sort === 'price_desc'           => $query->orderByDesc('price_min'),
+            $sort === 'rating'               => $query->orderByDesc('reviews_avg_rating'),
+            default                          => $query->orderByDesc('listings.id'),
+        };
+
+        return ListingResource::collection(
+            $query->paginate($f['per_page'] ?? 20)->withQueryString()
+        );
+    }
+
+    public function show(Request $request, Listing $listing)
+    {
+        $viewer = $request->user('sanctum');
+        $canSeeAll = $viewer && ($viewer->isAdmin() || $viewer->id === $listing->user_id);
+
+        abort_unless($listing->status === 'approved' || $canSeeAll, 404);
+
+        $listing->load([
+            'photos', 'amenities',
+            'reviews' => fn ($r) => $r->with('user:id,name')->latest()->limit(30),
+        ])->loadAvg('reviews', 'rating')->loadCount('reviews');
+
+        return new ListingResource($listing);
+    }
+
+    public function mine(Request $request)
+    {
+        return ListingResource::collection(
+            $request->user()->listings()->with(['photos', 'amenities'])->latest()->get()
+        );
+    }
+
+    public function store(ListingRequest $request)
+    {
+        $user = $request->user();
+
+        $listing = $user->listings()->make($request->safe()->except(['amenities', 'photos', 'remove_photo_ids']));
+        $listing->status = $user->isAdmin() ? 'approved' : 'pending';
+        $listing->price_confirmed_at = now();
+        $listing->save();
+
+        $listing->amenities()->sync($request->input('amenities', []));
+        $this->storePhotos($listing, $request);
+
+        return (new ListingResource($listing->load(['photos', 'amenities'])))
+            ->response()->setStatusCode(201);
+    }
+
+    public function update(ListingRequest $request, Listing $listing)
+    {
+        $this->authorizeOwner($request, $listing);
+
+        $remove = $request->input('remove_photo_ids', []);
+        $remaining = $listing->photos()->whereNotIn('id', $remove)->count();
+
+        if ($remaining + count($request->file('photos', [])) > self::MAX_PHOTOS) {
+            throw ValidationException::withMessages(['photos' => 'A listing can have up to ' . self::MAX_PHOTOS . ' photos.']);
+        }
+
+        $listing->fill($request->safe()->except(['amenities', 'photos', 'remove_photo_ids']));
+
+        // Changing the price counts as confirming it today.
+        if ($listing->isDirty(['price_min', 'price_max'])) {
+            $listing->price_confirmed_at = now();
+        }
+
+        // A rejected listing goes back into the review queue once the owner edits it.
+        if ($listing->status === 'rejected' && !$request->user()->isAdmin()) {
+            $listing->status = 'pending';
+        }
+        $listing->save();
+
+        $listing->amenities()->sync($request->input('amenities', []));
+
+        $listing->photos()->whereIn('id', $remove)->get()->each(function ($photo) {
+            Storage::disk('public')->delete($photo->path);
+            $photo->delete();
+        });
+        $this->storePhotos($listing, $request);
+
+        return new ListingResource($listing->load(['photos', 'amenities']));
+    }
+
+    /** Owner says "the price shown is still correct". */
+    public function confirmPrice(Request $request, Listing $listing)
+    {
+        $this->authorizeOwner($request, $listing);
+
+        $listing->forceFill(['price_confirmed_at' => now()])->save();
+
+        return new ListingResource($listing->load(['photos', 'amenities']));
+    }
+
+    public function destroy(Request $request, Listing $listing)
+    {
+        $this->authorizeOwner($request, $listing);
+
+        Storage::disk('public')->deleteDirectory("listings/{$listing->id}");
+        $listing->delete();
+
+        return response()->noContent();
+    }
+
+    private function authorizeOwner(Request $request, Listing $listing): void
+    {
+        $u = $request->user();
+        abort_unless($u->isAdmin() || $u->id === $listing->user_id, 403, 'This listing belongs to another owner.');
+    }
+
+    private function storePhotos(Listing $listing, Request $request): void
+    {
+        $sort = (int) $listing->photos()->max('sort');
+
+        foreach ($request->file('photos', []) as $file) {
+            $listing->photos()->create([
+                'path' => $file->store("listings/{$listing->id}", 'public'),
+                'sort' => ++$sort,
+            ]);
+        }
+    }
+}
