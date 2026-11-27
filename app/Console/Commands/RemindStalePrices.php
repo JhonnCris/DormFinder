@@ -16,7 +16,8 @@ class RemindStalePrices extends Command
     {
         $cutoff = now()->subDays(config('davao.price_stale_days', 60));
 
-        $groups = Listing::approved()
+        // Only places with a real owner and a price; unclaimed directory entries have nobody to remind.
+        $groups = Listing::approved()->where('source', 'owner')->whereNotNull('price_min')
             ->where(fn ($q) => $q->whereNull('price_confirmed_at')->orWhere('price_confirmed_at', '<', $cutoff))
             ->with('owner')->get()->groupBy('user_id');
 

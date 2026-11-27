@@ -1,0 +1,1337 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-10-10T11:54:50Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 1225345288,
+  "lat": 7.0891169,
+  "lon": 125.6162952,
+  "tags": {
+    "name": "D'JCA Dormitory",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 1226704863,
+  "lat": 7.1063872,
+  "lon": 125.6150142,
+  "tags": {
+    "name": "Cristy's Dormitory",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 1226715475,
+  "lat": 7.0673125,
+  "lon": 125.6167814,
+  "tags": {
+    "name": "Casa Lestary Coed Dormitory",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 1237294873,
+  "lat": 7.1073309,
+  "lon": 125.6326172,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "name": "The Housemates Dormitory & Inn",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 1239467032,
+  "lat": 7.0752252,
+  "lon": 125.6174830,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "name": "Fairy Home Dormitory",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 1239479103,
+  "lat": 7.0763972,
+  "lon": 125.6169226,
+  "tags": {
+    "name": "Ang Dormitory",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 1240465366,
+  "lat": 7.0770365,
+  "lon": 125.6190020,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "name": "Clyde's Dormitory",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 1240857047,
+  "lat": 7.0794871,
+  "lon": 125.6158773,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "name": "Carl's Ladies Dormitory",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 1240956857,
+  "lat": 7.0738724,
+  "lon": 125.6147436,
+  "tags": {
+    "name": "Saint Anne Dormitory",
+    "tourism": "Dormitory"
+  }
+},
+{
+  "type": "node",
+  "id": 1242823559,
+  "lat": 7.0676804,
+  "lon": 125.6140762,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "name": "Chibi's Ladies Dormitory",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 1242823570,
+  "lat": 7.0675678,
+  "lon": 125.6141750,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "name": "KJS Ladies Dormitory",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 1242931758,
+  "lat": 7.0717497,
+  "lon": 125.6162337,
+  "tags": {
+    "name": "St. Therese Dormitory",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 1247183759,
+  "lat": 7.0782196,
+  "lon": 125.6109210,
+  "tags": {
+    "name": "Shade Jade Dorm",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 1252279095,
+  "lat": 7.0324038,
+  "lon": 125.4951316,
+  "tags": {
+    "name": "Carribean Sparkless Ladies Dorm",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 1252307826,
+  "lat": 7.0141751,
+  "lon": 125.5002436,
+  "tags": {
+    "name": "TCC Condo- Hostel & Dormitory",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 1252574738,
+  "lat": 7.0801427,
+  "lon": 125.6195477,
+  "tags": {
+    "addr:barangay": "Barangay 15-B",
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:place": "Santo Niño Village",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "amenity": "dormitory",
+    "name": "JML Ladies Dorm"
+  }
+},
+{
+  "type": "node",
+  "id": 1256993845,
+  "lat": 7.0665028,
+  "lon": 125.6130678,
+  "tags": {
+    "name": "Chejenlou Dormitory",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 1260905517,
+  "lat": 7.0693003,
+  "lon": 125.6085674,
+  "tags": {
+    "name": "St. Luke's Dormitory",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 1260921797,
+  "lat": 7.0710977,
+  "lon": 125.6042330,
+  "tags": {
+    "name": "Milagrosa Ladies Dorm",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 1273120826,
+  "lat": 7.0858506,
+  "lon": 125.6098435,
+  "tags": {
+    "name": "Macy Esperanza Dormitel",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 1274031682,
+  "lat": 7.0738683,
+  "lon": 125.6147254,
+  "tags": {
+    "name": "Saint Anne's Dormitory",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1274034030,
+  "lat": 7.0689597,
+  "lon": 125.6167376,
+  "tags": {
+    "name": "Helen's Court Ladies' Dorm",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1274038931,
+  "lat": 7.0723936,
+  "lon": 125.6180620,
+  "tags": {
+    "name": "Piazza Luna Dormitory",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 1274041856,
+  "lat": 7.0707785,
+  "lon": 125.6163293,
+  "tags": {
+    "name": "Dormitory Building",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 1274044081,
+  "lat": 7.0687816,
+  "lon": 125.6131697,
+  "tags": {
+    "amenity": "dormitory",
+    "name": "My Pad"
+  }
+},
+{
+  "type": "node",
+  "id": 1274044089,
+  "lat": 7.0707464,
+  "lon": 125.6107919,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:housename": "EC Business Center",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "C. M. Recto Avenue",
+    "amenity": "dormitory",
+    "name": "St.Therese of Lisieux"
+  }
+},
+{
+  "type": "node",
+  "id": 1304929789,
+  "lat": 7.0983213,
+  "lon": 125.6188684,
+  "tags": {
+    "disused:amenity": "hotel",
+    "name": "St. Camillus Dormitel"
+  }
+},
+{
+  "type": "node",
+  "id": 1343137882,
+  "lat": 7.0685438,
+  "lon": 125.6111710,
+  "tags": {
+    "branch": "C.M. Recto",
+    "brand": "Palawan Pawnshop",
+    "brand:wikidata": "Q62391488",
+    "name": "Residencia Vhila Dormitel;Palawan Pawnshop",
+    "shop": "pawnbroker",
+    "tourism": "motel"
+  }
+},
+{
+  "type": "node",
+  "id": 1780195539,
+  "lat": 7.0886653,
+  "lon": 125.6110203,
+  "tags": {
+    "name": "Lheyhenchee Dormitory",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 2178115092,
+  "lat": 7.0651520,
+  "lon": 125.6102316,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:province": "Davao del Sur",
+    "addr:street": "C. M. Recto Avenue",
+    "name": "Ladies Dormitoryana",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 2344261028,
+  "lat": 7.0660649,
+  "lon": 125.6142682,
+  "tags": {
+    "name": "Nikkie's Dormitory",
+    "source": "docsam",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 3339875262,
+  "lat": 7.0725638,
+  "lon": 125.6054949,
+  "tags": {
+    "addr:barangay": "Barangay 7-A",
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:housename": "FTC Tower",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Mount Apo Street",
+    "name": "Green Windows Dorm & Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4326514398,
+  "lat": 7.0907322,
+  "lon": 125.5007981,
+  "tags": {
+    "addr:barangay": "Mintal",
+    "addr:city": "Davao City",
+    "addr:district": "Tugbok District",
+    "addr:postcode": "8022",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Bougainvilla Street",
+    "name": "Tulang's Boardinghouse",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 4451479789,
+  "lat": 7.0912524,
+  "lon": 125.5016162,
+  "tags": {
+    "addr:barangay": "Mintal",
+    "addr:city": "Davao City",
+    "addr:district": "Tugbok District",
+    "addr:postcode": "8022",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Rubia Street",
+    "name": "Annie's Boarding House",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 5118115822,
+  "lat": 7.0710374,
+  "lon": 125.5977702,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Cattleya Street",
+    "name": "Erika Dorm",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 5128202823,
+  "lat": 7.1090096,
+  "lon": 125.6324853,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Buhangin District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Angliongto Road",
+    "name": "Crystal Dove Dormitel",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 5203833447,
+  "lat": 7.0666563,
+  "lon": 125.6046427,
+  "tags": {
+    "name": "Darong Lodging Inn",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5203833541,
+  "lat": 7.0710138,
+  "lon": 125.6049307,
+  "tags": {
+    "name": "Our Pad Dormitel",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 6146854836,
+  "lat": 7.0825034,
+  "lon": 125.4965536,
+  "tags": {
+    "addr:barangay": "Bago Oshiro",
+    "addr:city": "Davao City",
+    "addr:neighbourhood": "Purok 1",
+    "addr:place": "Sitio Basak",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "check_date": "2023-05-07",
+    "name": "Laud Dormitory",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 6328404185,
+  "lat": 7.1012257,
+  "lon": 125.6158594,
+  "tags": {
+    "addr:street": "Carnation Street",
+    "name": "Bt Basco Highland Dormitel",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 6551975685,
+  "lat": 7.1069780,
+  "lon": 125.6325889,
+  "tags": {
+    "name": "Housemates Dormitel",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 6935198888,
+  "lat": 7.0495076,
+  "lon": 125.6017233,
+  "tags": {
+    "addr:barangay": "76-A Bucana",
+    "addr:city": "Davao",
+    "addr:district": "Talomo District",
+    "addr:neighbourhood": "Ecoland",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:purok": "Purok 22-B",
+    "addr:street": "Azucena Street",
+    "name": "Montes Boarding House",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 8226429919,
+  "lat": 7.0725497,
+  "lon": 125.6141438,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:housenumber": "#103",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Juan Luna Street",
+    "name": "DMEMS Dormitory",
+    "tourism": "motel"
+  }
+},
+{
+  "type": "node",
+  "id": 10121055718,
+  "lat": 7.0580964,
+  "lon": 125.6008486,
+  "tags": {
+    "addr:postcode": "8000",
+    "addr:street": "Daang Patnubay Street",
+    "name": "Diaz Boarding House",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 10296042511,
+  "lat": 7.0654742,
+  "lon": 125.6113109,
+  "tags": {
+    "addr:barangay": "Barangay 38-D",
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "J. P. Rizal Extension",
+    "name": "Phi Dormitel",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "node",
+  "id": 11747088289,
+  "lat": 7.0841371,
+  "lon": 125.6184088,
+  "tags": {
+    "addr:street": "W. Vinzon Street",
+    "amenity": "student_accomodation",
+    "name": "Sacred Heart of Jesus Dormitory"
+  }
+},
+{
+  "type": "node",
+  "id": 12880916443,
+  "lat": 7.0688576,
+  "lon": 125.6151375,
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:housename": "100 Roxas Avenue",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "M. Roxas Avenue",
+    "check_date": "2025-06-02",
+    "name": "100 Dormitory",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 13255417517,
+  "lat": 7.0540690,
+  "lon": 125.6005487,
+  "tags": {
+    "name": "AMJ Dormitel",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "node",
+  "id": 13294532637,
+  "lat": 6.9304095,
+  "lon": 125.3357819,
+  "tags": {
+    "name": "Sampaguita Dormitel",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "way",
+  "id": 139536774,
+  "center": {
+    "lat": 7.0741866,
+    "lon": 125.6187330
+  },
+  "tags": {
+    "building": "apartments",
+    "name": "AAA Dormitel"
+  }
+},
+{
+  "type": "way",
+  "id": 139694854,
+  "center": {
+    "lat": 7.0767544,
+    "lon": 125.6183195
+  },
+  "tags": {
+    "branch": "Sta  Ana Branch",
+    "building": "dormitory",
+    "name": "Mei Lei Dormitory"
+  }
+},
+{
+  "type": "way",
+  "id": 178609623,
+  "center": {
+    "lat": 7.0546966,
+    "lon": 125.5652545
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Diamond Dormitel 89",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "way",
+  "id": 229401811,
+  "center": {
+    "lat": 7.0211307,
+    "lon": 125.4179120
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Dormitory 1 & 2"
+  }
+},
+{
+  "type": "way",
+  "id": 263153528,
+  "center": {
+    "lat": 7.0868657,
+    "lon": 125.6153556
+  },
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Cervantes Street",
+    "building": "dormitory",
+    "building:levels": "2",
+    "name": "Lydmart School Dormitory"
+  }
+},
+{
+  "type": "way",
+  "id": 274892206,
+  "center": {
+    "lat": 7.0685433,
+    "lon": 125.6112872
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Residencia Vhila Dormitel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 274895207,
+  "center": {
+    "lat": 7.0586803,
+    "lon": 125.5993309
+  },
+  "tags": {
+    "addr:housenumber": "76-A",
+    "addr:street": "Aquino Street",
+    "air_conditioning": "yes",
+    "building": "apartments",
+    "building:levels": "4",
+    "check_date": "2023-05-07",
+    "guest_house": "dormitory",
+    "internet_access": "wlan",
+    "internet_access:fee": "customers",
+    "name": "DMC Caralos Dormitory",
+    "payment:cash": "yes",
+    "rooms": "6",
+    "smoking": "no",
+    "source": "local knowledge",
+    "tourism": "guest_house",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 275371022,
+  "center": {
+    "lat": 7.0531883,
+    "lon": 125.5967838
+  },
+  "tags": {
+    "building": "residential",
+    "name": "The Crib Ladies Dormitory"
+  }
+},
+{
+  "type": "way",
+  "id": 275382429,
+  "center": {
+    "lat": 7.0782456,
+    "lon": 125.6168680
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "St. Bridget's Dormitory",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 275383460,
+  "center": {
+    "lat": 7.0902235,
+    "lon": 125.6070400
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Red Lion Dormitel"
+  }
+},
+{
+  "type": "way",
+  "id": 275385227,
+  "center": {
+    "lat": 7.0772046,
+    "lon": 125.6101039
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "Orchid Dorm",
+    "operator": "Davao Medical Education Management Services"
+  }
+},
+{
+  "type": "way",
+  "id": 406207667,
+  "center": {
+    "lat": 7.0725133,
+    "lon": 125.6160521
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "Divine Savior Dormitory"
+  }
+},
+{
+  "type": "way",
+  "id": 406209507,
+  "center": {
+    "lat": 7.0827353,
+    "lon": 125.6163210
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Our Lady of Carmelite Dormitel",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "way",
+  "id": 406212556,
+  "center": {
+    "lat": 7.0808721,
+    "lon": 125.6143273
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "Efemela Dormitel"
+  }
+},
+{
+  "type": "way",
+  "id": 406213282,
+  "center": {
+    "lat": 7.0841154,
+    "lon": 125.6150101
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "Lola's Dormitel"
+  }
+},
+{
+  "type": "way",
+  "id": 406213501,
+  "center": {
+    "lat": 7.0836022,
+    "lon": 125.6161776
+  },
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:housenumber": "55",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "T. Palma Gil Street",
+    "building": "dormitory",
+    "building:levels": "5",
+    "name": "One Palma Gil"
+  }
+},
+{
+  "type": "way",
+  "id": 406213516,
+  "center": {
+    "lat": 7.0838958,
+    "lon": 125.6164950
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "Nature's Garden"
+  }
+},
+{
+  "type": "way",
+  "id": 406214330,
+  "center": {
+    "lat": 7.0835210,
+    "lon": 125.6145542
+  },
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:neighbourhood": "Obrero",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Loyola Street",
+    "building": "yes",
+    "name": "Last Casitas Inn & Dormitory",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 406230125,
+  "center": {
+    "lat": 7.0874643,
+    "lon": 125.6175832
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "Ada's Residences"
+  }
+},
+{
+  "type": "way",
+  "id": 406235263,
+  "center": {
+    "lat": 7.0710342,
+    "lon": 125.6058408
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Casabella Dormitel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 429008457,
+  "center": {
+    "lat": 7.0903279,
+    "lon": 125.6047537
+  },
+  "tags": {
+    "building": "yes",
+    "name": "JNNN Boarding House",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "way",
+  "id": 466560026,
+  "center": {
+    "lat": 7.0689513,
+    "lon": 125.6150917
+  },
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:housenumber": "109",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "M. Roxas Avenue",
+    "building": "apartments",
+    "building:levels": "6",
+    "name": "Charlotte Dormitel"
+  }
+},
+{
+  "type": "way",
+  "id": 477315497,
+  "center": {
+    "lat": 7.0714458,
+    "lon": 125.6054723
+  },
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "General Luna Street",
+    "building": "yes",
+    "contact:email": "davaohub1@gmail.com",
+    "contact:phone": "+639687213080",
+    "contact:website": "https://www.facebook.com/davaohub1/",
+    "guest_house": "bed_and_breakfast",
+    "name": "Davao Hub Dormitel",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "way",
+  "id": 477428299,
+  "center": {
+    "lat": 7.0669991,
+    "lon": 125.6133543
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "Galicana Residences"
+  }
+},
+{
+  "type": "way",
+  "id": 503895336,
+  "center": {
+    "lat": 7.0872002,
+    "lon": 125.6135806
+  },
+  "tags": {
+    "addr:barangay": "Barangay 20-B",
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:neighbourhood": "Obrero",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Veloso Street",
+    "building": "residential",
+    "contact:phone": "+63 82028319045",
+    "name": "My Place Dormitel",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "way",
+  "id": 503895337,
+  "center": {
+    "lat": 7.0871056,
+    "lon": 125.6134703
+  },
+  "tags": {
+    "addr:barangay": "Barangay 20-B",
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:neighbourhood": "Obrero",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Veloso Street",
+    "building": "residential",
+    "name": "Aldor Dormitel",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "way",
+  "id": 505959882,
+  "center": {
+    "lat": 7.0870693,
+    "lon": 125.6151934
+  },
+  "tags": {
+    "building": "apartments",
+    "name": "Boarding Hauz ni Mila"
+  }
+},
+{
+  "type": "way",
+  "id": 542683848,
+  "center": {
+    "lat": 7.0876724,
+    "lon": 125.4929351
+  },
+  "tags": {
+    "addr:barangay": "Mintal",
+    "addr:city": "Davao City",
+    "addr:district": "Tugbok District",
+    "addr:place": "Sitio Basak",
+    "addr:postcode": "8022",
+    "addr:province": "Davao del Sur",
+    "amenity": "student_accommodation",
+    "building": "yes",
+    "building:levels": "2",
+    "contact:facebook": "https://www.facebook.com/61575035001523",
+    "contact:phone": "+63 905 096 9403",
+    "name": "Duhaylungsod Boarding House",
+    "operator:type": "private"
+  }
+},
+{
+  "type": "way",
+  "id": 542684325,
+  "center": {
+    "lat": 7.0874898,
+    "lon": 125.4926207
+  },
+  "tags": {
+    "addr:barangay": "Mintal",
+    "addr:city": "Davao City",
+    "addr:district": "Tugbok District",
+    "addr:place": "Sitio Basak",
+    "addr:postcode": "8022",
+    "addr:province": "Davao del Sur",
+    "amenity": "student_accommodation",
+    "building": "house",
+    "check_date": "2023-05-07",
+    "name": "Temporal's Boarding House"
+  }
+},
+{
+  "type": "way",
+  "id": 542684333,
+  "center": {
+    "lat": 7.0880131,
+    "lon": 125.4922810
+  },
+  "tags": {
+    "addr:barangay": "Mintal",
+    "addr:city": "Davao City",
+    "addr:district": "Tugbok District",
+    "addr:place": "Sitio Basak",
+    "addr:postcode": "8022",
+    "addr:province": "Davao del Sur",
+    "amenity": "student_accommodation",
+    "building": "yes",
+    "check_date": "2023-05-07",
+    "name": "Eleanor's Boarding House"
+  }
+},
+{
+  "type": "way",
+  "id": 542686876,
+  "center": {
+    "lat": 7.0879751,
+    "lon": 125.4951006
+  },
+  "tags": {
+    "addr:barangay": "Mintal",
+    "addr:city": "Davao City",
+    "addr:district": "Tugbok District",
+    "addr:place": "Purok 4 Sitio Basak",
+    "addr:postcode": "8022",
+    "addr:province": "Davao del Sur",
+    "building": "apartments",
+    "check_date": "2023-05-07",
+    "name": "APP UPAD Dormitory",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "way",
+  "id": 543520041,
+  "center": {
+    "lat": 7.0863036,
+    "lon": 125.4879327
+  },
+  "tags": {
+    "building": "yes",
+    "check_date": "2023-05-07",
+    "guest_house": "dormitory",
+    "name": "Arkiville Boarding House",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "way",
+  "id": 543520133,
+  "center": {
+    "lat": 7.0873741,
+    "lon": 125.4900953
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Psalm Dormitel",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "way",
+  "id": 586833640,
+  "center": {
+    "lat": 7.0837501,
+    "lon": 125.4851774
+  },
+  "tags": {
+    "addr:housename": "Elias B. Lopez Hall",
+    "addr:street": "Bagobo Road",
+    "building": "dormitory",
+    "name": "Elias B. Lopez Dormitory Hall"
+  }
+},
+{
+  "type": "way",
+  "id": 648380951,
+  "center": {
+    "lat": 7.0720101,
+    "lon": 125.6024600
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "Petpar's"
+  }
+},
+{
+  "type": "way",
+  "id": 711231993,
+  "center": {
+    "lat": 7.0898401,
+    "lon": 125.6080669
+  },
+  "tags": {
+    "building": "apartments",
+    "building:levels": "17",
+    "height": "50",
+    "name": "Indian Dormitory Tower"
+  }
+},
+{
+  "type": "way",
+  "id": 927099498,
+  "center": {
+    "lat": 7.1050081,
+    "lon": 125.6345305
+  },
+  "tags": {
+    "addr:barangay": "Alfonso Angliongto Sr.",
+    "addr:city": "Davao City",
+    "addr:district": "Buhangin District",
+    "addr:housenumber": "55",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Santo Niño Street",
+    "amenity": "dormitory",
+    "building": "residential",
+    "internet_access": "wlan",
+    "name": "Norma Martinez Boarding House",
+    "operator": "Norma Martinez"
+  }
+},
+{
+  "type": "way",
+  "id": 930183220,
+  "center": {
+    "lat": 7.0854401,
+    "lon": 125.6090303
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Casa Liza Dormitel",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "way",
+  "id": 1099472752,
+  "center": {
+    "lat": 7.0879780,
+    "lon": 125.4953669
+  },
+  "tags": {
+    "addr:barangay": "Mintal",
+    "addr:city": "Davao City",
+    "addr:district": "Tugbok District",
+    "addr:place": "Purok 4 Sitio Basak",
+    "addr:postcode": "8022",
+    "addr:province": "Davao del Sur",
+    "building": "apartments",
+    "building:levels": "2",
+    "name": "Peniel Dormitory",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "way",
+  "id": 1169539662,
+  "center": {
+    "lat": 7.0879269,
+    "lon": 125.4925939
+  },
+  "tags": {
+    "building": "church",
+    "building:levels": "3",
+    "building:material": "concrete",
+    "check_date": "2023-05-07",
+    "name": "Dream at Bethel Dormitory",
+    "tourism": "apartment"
+  }
+},
+{
+  "type": "way",
+  "id": 1171456610,
+  "center": {
+    "lat": 7.0842437,
+    "lon": 125.6092794
+  },
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "addr:street": "Doña Vicenta Drive",
+    "branch": "Doña Vicenta",
+    "building": "dormitory",
+    "building:levels": "4",
+    "guest_house": "student_accommodation",
+    "name": "Big Ben Suites",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "way",
+  "id": 1190835514,
+  "center": {
+    "lat": 7.0870395,
+    "lon": 125.4898784
+  },
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Tugbok District",
+    "addr:place": "Purok 4 Sitio Basak",
+    "addr:postcode": "8022",
+    "addr:province": "Davao del Sur",
+    "alt_name": "Silva Dormitory",
+    "amenity": "dormitory",
+    "name": "Silva Apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1262438316,
+  "center": {
+    "lat": 7.0837732,
+    "lon": 125.4847633
+  },
+  "tags": {
+    "building": "dormitory",
+    "building:levels": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 1293323572,
+  "center": {
+    "lat": 7.1014872,
+    "lon": 125.6193816
+  },
+  "tags": {
+    "building": "apartments",
+    "name": "AG & P Dormitory Co."
+  }
+},
+{
+  "type": "way",
+  "id": 1341231254,
+  "center": {
+    "lat": 7.0692780,
+    "lon": 125.6160993
+  },
+  "tags": {
+    "addr:city": "Davao City",
+    "addr:district": "Poblacion District",
+    "addr:postcode": "8000",
+    "addr:province": "Davao del Sur",
+    "building": "dormitory",
+    "name": "Hori Dormitory"
+  }
+},
+{
+  "type": "way",
+  "id": 1341980631,
+  "center": {
+    "lat": 7.0737998,
+    "lon": 125.6006499
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "Upper East Dormitel"
+  }
+},
+{
+  "type": "way",
+  "id": 1455370326,
+  "center": {
+    "lat": 7.0600564,
+    "lon": 125.6017407
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "Ricon Residences"
+  }
+}
+
+  ]
+}

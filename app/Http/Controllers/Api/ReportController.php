@@ -25,6 +25,12 @@ class ReportController extends Controller
             ['message' => $data['message'] ?? null]
         );
 
+        // Several different people flagging a scam pulls the place back into the admin review queue.
+        $scamFlags = Report::where('listing_id', $listing->id)->where('reason', 'scam')->where('status', 'open')->distinct('user_id')->count('user_id');
+        if ($scamFlags >= config('davao.scam_auto_hide', 3) && $listing->status === 'approved') {
+            $listing->forceFill(['status' => 'pending', 'verified_at' => null])->save();
+        }
+
         return response()->json(['ok' => true], 201);
     }
 }

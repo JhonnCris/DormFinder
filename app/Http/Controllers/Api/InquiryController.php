@@ -15,6 +15,7 @@ class InquiryController extends Controller
     public function store(Request $request, Listing $listing)
     {
         abort_unless($listing->status === 'approved', 404);
+        abort_unless($listing->isClaimed(), 422, 'This place has no owner on Dorm Finder yet. Please call or message them directly.');
 
         // Honeypot: real people never see or fill this field.
         if ($request->filled('website')) {

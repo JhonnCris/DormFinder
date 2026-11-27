@@ -1,0 +1,145 @@
+<?php
+
+use App\Models\ActivityLog;
+use App\Models\Inquiry;
+use App\Models\Listing;
+use App\Models\ListingPhoto;
+use App\Models\User;
+use App\Services\PhotoRehoster;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
+
+uses(RefreshDatabase::class);
+
+// ---- reviews ----
+
+it('requires reviewers to confirm they stayed, and marks reviews from people who contacted the place', function () {
+    $listing = Listing::factory()->create(['status' => 'approved']);
+    $student = User::factory()->create(['role' => 'student']);
+    Sanctum::actingAs($student);
+
+    $this->postJson("/api/listings/{$listing->id}/reviews", ['rating' => 5])->assertStatus(422);
+    $this->postJson("/api/listings/{$listing->id}/reviews", ['rating' => 5, 'stayed' => true])->assertCreated();
+    expect($listing->reviews()->first()->verified)->toBeFalse();
+
+    $inquiry = new Inquiry(['name' => 'S', 'phone' => '09171234567', 'message' => 'Is it open?']);
+    $inquiry->listing_id = $listing->id;
+    $inquiry->user_id = $student->id;
+    $inquiry->save();
+
+    $this->postJson("/api/listings/{$listing->id}/reviews", ['rating' => 4, 'stayed' => true])->assertCreated();
+    expect($listing->reviews()->first()->verified)->toBeTrue();
+
+    $this->getJson("/api/listings/{$listing->id}")->assertJsonPath('data.reviews.0.verified', true);
+});
+
+// ---- photos ----
+
+it('only downloads photos from public https addresses', function () {
+    $r = app(PhotoRehoster::class);
+
+    expect($r->isSafeUrl('http://93.184.216.34/a.png'))->toBeFalse()      // not https
+        ->and($r->isSafeUrl('https://127.0.0.1/a.png'))->toBeFalse()       // loopback
+        ->and($r->isSafeUrl('https://192.168.1.10/a.png'))->toBeFalse()    // private network
+        ->and($r->isSafeUrl('https://169.254.169.254/latest'))->toBeFalse() // cloud metadata
+        ->and($r->isSafeUrl('https://93.184.216.34:8080/a.png'))->toBeFalse() // odd port
+        ->and($r->isSafeUrl('https://93.184.216.34/a.png'))->toBeTrue();
+});
+
+it('copies a linked photo onto our storage, and refuses files that are not images', function () {
+    Storage::fake('public');
+    $listing = Listing::factory()->create();
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+
+    Http::fake([
+        'https://93.184.216.34/ok.png' => Http::response($png, 200, ['Content-Type' => 'image/png']),
+        'https://93.184.216.34/page.html' => Http::response('<html>nope</html>', 200),
+    ]);
+
+    $good = $listing->photos()->create(['url' => 'https://93.184.216.34/ok.png', 'sort' => 1]);
+    $bad = $listing->photos()->create(['url' => 'https://93.184.216.34/page.html', 'sort' => 2]);
+
+    expect(app(PhotoRehoster::class)->rehost($good))->toBeTrue()
+        ->and(app(PhotoRehoster::class)->rehost($bad))->toBeFalse();
+
+    $good->refresh();
+    expect($good->url)->toBeNull();
+    Storage::disk('public')->assertExists($good->path);
+    expect($bad->fresh()->url)->toBe('https://93.184.216.34/page.html'); // link kept
+});
+
+// ---- shortlist ----
+
+it('can load exactly the places in a shared shortlist', function () {
+    $a = Listing::factory()->create(['status' => 'approved']);
+    $b = Listing::factory()->create(['status' => 'approved']);
+    Listing::factory()->create(['status' => 'approved']);
+
+    $res = $this->getJson("/api/listings?ids[]={$a->id}&ids[]={$b->id}")->assertOk();
+
+    expect(collect($res->json('data'))->pluck('id')->sort()->values()->all())->toBe([$a->id, $b->id]);
+});
+
+// ---- cache ----
+
+it('shows a newly approved place right away even though searches are cached', function () {
+    $this->getJson('/api/listings')->assertJsonCount(0, 'data');
+    $this->getJson('/api/listings')->assertJsonCount(0, 'data'); // now served from cache
+
+    Listing::factory()->create(['status' => 'approved']);
+
+    $this->getJson('/api/listings')->assertJsonCount(1, 'data');
+});
+
+// ---- admin overview + audit trail ----
+
+it('shows admins what needs attention and records who decided what', function () {
+    $admin = User::factory()->create(['role' => 'admin', 'name' => 'Ada Admin']);
+    $pending = Listing::factory()->create(['status' => 'pending']);
+
+    Sanctum::actingAs($admin);
+    $this->getJson('/api/admin/overview')->assertOk()->assertJsonPath('needs_attention.pending_listings', 1);
+
+    $this->patchJson("/api/admin/listings/{$pending->id}/status", ['status' => 'approved'])->assertOk();
+
+    expect(ActivityLog::first())->action->toBe('listing.approved')->user_id->toBe($admin->id);
+    $this->getJson('/api/admin/activity')->assertJsonPath('data.0.who', 'Ada Admin');
+
+    Sanctum::actingAs(User::factory()->create(['role' => 'owner']));
+    $this->getJson('/api/admin/overview')->assertForbidden();
+});
+
+// ---- security ----
+
+it('stops guessing passwords: a locked account rejects the correct password too', function () {
+    $user = User::factory()->create(['password' => 'rightpassword1']);
+
+    foreach (range(1, 5) as $i) {
+        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'wrong'])->assertStatus(422);
+    }
+    $res = $this->postJson('/api/login', ['email' => $user->email, 'password' => 'rightpassword1']);
+
+    $res->assertStatus(422);
+    expect($res->json('errors.email.0'))->toContain('Too many failed attempts');
+});
+
+it('lets a login succeed again after earlier wrong guesses below the limit', function () {
+    $user = User::factory()->create(['password' => 'rightpassword1']);
+
+    $this->postJson('/api/login', ['email' => $user->email, 'password' => 'wrong'])->assertStatus(422);
+    $this->postJson('/api/login', ['email' => $user->email, 'password' => 'rightpassword1'])->assertOk();
+});
+
+it('sets security headers, with a content policy on pages', function () {
+    $page = $this->get('/');
+    $page->assertHeader('X-Content-Type-Options', 'nosniff')->assertHeader('X-Frame-Options', 'DENY');
+    expect($page->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'none'");
+
+    $this->getJson('/api/schools')->assertHeader('X-Content-Type-Options', 'nosniff');
+});
+
+it('gives login tokens a lifetime', function () {
+    expect(config('sanctum.expiration'))->toBeGreaterThan(0);
+});

@@ -1,59 +1,60 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Dorm/BH Finder – Davao
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Map-based finder for dorms, boarding houses and bedspaces near Davao campuses (Laravel 12 + Leaflet/OpenStreetMap).
 
-## About Laravel
+## Interface preview
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Dorm Finder map-first search interface](docs/system-preview.svg)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Students search by campus, budget, availability, and amenities, then compare places and contact owners. Owners manage listings and inquiries through the same application. This illustration is a repository preview; run the project locally for live data and interactions.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Setup
 
-## Learning Laravel
+```bash
+composer install
+cp .env.example .env && php artisan key:generate
+php artisan migrate --seed     # amenities + real places imported from OpenStreetMap (+ test accounts locally)
+php artisan serve
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Test accounts (local only, password `password`): `admin@`, `owner@`, `student@dormfinder.test`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Where the data comes from
 
-## Laravel Sponsors
+- **Places and coordinates** – real dorms/boarding houses mapped on OpenStreetMap, imported by `php artisan listings:import-osm`
+  (uses the bundled snapshot in `database/data/`; add `--refresh` to pull the latest). © OpenStreetMap contributors, ODbL.
+- **Campus coordinates** – `config/davao.php`, also from OpenStreetMap.
+- **Prices, rooms, phone numbers** are never invented. Imported places show "Price not listed" and "Not yet claimed" until an owner claims them.
+- **Photos** – owners upload files or paste image links (e.g. from their own Facebook page). Facebook cannot be scraped (login wall, copyright), so
+  photos are added with owner permission. Admins can attach one with `php artisan listings:add-photo <id> <https-url> --credit="Photo: Owner"`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Claim flow
 
-### Premium Partners
+Student/owner opens an unclaimed place → "I own this place" (sends a `claim` report) → admin verifies by phone → **Owner dashboard → Reports → Give listing to reporter**.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Filling in prices and photos
 
-## Contributing
+- **Students** can suggest a price, rooms, phone or photo on any unclaimed place. Admins approve each one under **Owner dashboard → Suggestions**.
+- **Admins** can bulk-add survey data: `php artisan listings:import-csv survey.csv` (columns: `id` or `osm_id` or `name`, `price_min`, `price_max`, `rooms`, `phone`, `photo_url`, `credit`; add `--dry-run` to preview).
+- Community prices are labelled "reported by the community" until an owner claims the place.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Email
 
-## Code of Conduct
+Set the `MAIL_*` values in `.env` (see `.env.example`), then run `php artisan mail:test you@example.com`. Email powers inquiry alerts,
+weekly stale-price reminders (`php artisan schedule:work`), password reset and email verification. Owners must verify their email before posting.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Trust
 
-## Security Vulnerabilities
+Admins mark owners **Verified** (after a phone check) under *Owners & verification*; claiming a place via admin approval verifies it automatically.
+Three different people flagging the same place as a scam sends it back to the review queue (`scam_auto_hide` in `config/davao.php`).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## More features
 
-## License
+- **Reviews** need a "I stayed or visited" confirmation; reviewers who messaged the place through the app get a *Verified contact* badge.
+- **Photos added by link** are copied onto our own storage (`php artisan photos:rehost` retries any that failed). Run `php artisan storage:link` once so photos show.
+- **Compare** up to 3 places side by side and share a shortlist link (`/?ids=1,2,3`). Each place shows walking / jeepney time to a campus and a move-in cost estimate.
+- **Installable app**: the site is a PWA (manifest + service worker). Push notifications are not included yet.
+- **Admin overview** shows what needs attention plus a log of admin decisions.
+- **Security**: login tokens expire (`SANCTUM_EXPIRATION`), 5 wrong passwords lock a login for 15 minutes, and pages send CSP and other security headers.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+See `DEPLOYMENT.md` before going live. CI runs the tests on every push (`.github/workflows/tests.yml`).

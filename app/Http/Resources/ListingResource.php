@@ -4,13 +4,13 @@ namespace App\Http\Resources;
 
 use App\Models\Listing;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class ListingResource extends JsonResource
 {
     public function toArray($request): array
     {
         $age = $this->price_confirmed_at ? (int) abs($this->price_confirmed_at->diffInDays(now())) : null;
+        $claimed = $this->isClaimed();
 
         return [
             'id'              => $this->id,
@@ -35,14 +35,22 @@ class ListingResource extends JsonResource
             'facebook_url'    => $this->facebook_url,
             'price_confirmed_at' => $this->price_confirmed_at?->toIso8601String(),
             'price_age_days'  => $age,
-            'price_stale'     => $age === null || $age > config('davao.price_stale_days', 60),
+            'price_stale'     => $this->price_min !== null && ($age === null || $age > config('davao.price_stale_days', 60)),
+            'claimed'         => $claimed,
+            'verified'        => $this->verified_at !== null,
+            'price_source'    => $this->price_source,
+            'open_reports'    => $this->when(isset($this->open_reports_count), fn () => (int) $this->open_reports_count),
+            'source'          => $this->source,
+            'osm_url'         => $this->osm_id ? 'https://www.openstreetmap.org/'.$this->osm_id : null,
+            'website_url'     => $this->website_url,
             'status'          => $this->status,
             'rating'          => isset($this->reviews_avg_rating) ? round((float) $this->reviews_avg_rating, 1) : null,
             'reviews_count'   => (int) ($this->reviews_count ?? 0),
             'distance_km'     => isset($this->distance_km) ? round((float) $this->distance_km, 2) : null,
             'photos'          => $this->whenLoaded('photos', fn () => $this->photos->map(fn ($p) => [
                 'id'  => $p->id,
-                'url' => Storage::disk('public')->url($p->path),
+                'url' => $p->publicUrl(),
+                'credit' => $p->credit,
             ])),
             'amenities'       => $this->whenLoaded('amenities', fn () => $this->amenities->map(fn ($a) => [
                 'id' => $a->id, 'name' => $a->name, 'slug' => $a->slug,
@@ -51,6 +59,7 @@ class ListingResource extends JsonResource
                 'id'         => $r->id,
                 'rating'     => $r->rating,
                 'comment'    => $r->comment,
+                'verified'   => (bool) $r->verified,
                 'user'       => $r->user?->name,
                 'created_at' => $r->created_at->diffForHumans(),
             ])),

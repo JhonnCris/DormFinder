@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Review extends Model
 {
-    protected $fillable = ['user_id', 'rating', 'comment'];
+    protected $fillable = ['user_id', 'rating', 'comment', 'verified'];
 
     protected function casts(): array
     {
-        return ['rating' => 'integer'];
+        return ['rating' => 'integer', 'verified' => 'boolean'];
     }
 
     public function listing()

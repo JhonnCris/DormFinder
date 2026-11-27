@@ -4,7 +4,7 @@
 @section('body_class', 'page-owner')
 
 @section('content')
-<main class="owner-wrap">
+<main id="main" class="owner-wrap">
     <div id="ownerRoot"><p class="muted">Loading…</p></div>
 </main>
 @endsection

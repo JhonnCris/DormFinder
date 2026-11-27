@@ -5,19 +5,22 @@
   const esc = App.esc;
 
   const state = {
-    f: { q: '', type: '', gender: '', min_price: '', max_price: '', amenities: [], sort: 'newest', available: false, near: null, radius: 3, bbox: null },
+    f: { q: '', type: '', gender: '', min_price: '', max_price: '', amenities: [], ids: [], sort: 'newest', available: false, priced: false, near: null, radius: 3, bbox: null },
     listings: [],
     favs: new Set(),
     savedOnly: false,
+    compare: new Map(), // id -> listing, so a place stays comparable even after filters hide it
   };
 
   let map, clusterer, meMarker;
   let loadSeq = 0;
+  let currentId = null;
   let lastProgrammatic = 0;
   const pins = new Map();
 
   /* ---------- map bootstrap ---------- */
   document.addEventListener('DOMContentLoaded', async () => {
+    restoreSearch();
     map = L.map($('#map')).setView([C.center.lat, C.center.lng], C.zoom);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -31,11 +34,29 @@
     };
     map.on('dragend zoomend', maybeShowArea);
 
-    await loadMeta();
+    if (state.f.ids.length) $('#idsChip').hidden = false;
+    try { await loadMeta(); } catch { App.toast('Could not load the amenity list. Search still works.'); }
     bind();
     await App.loadUser();
-    load({ fit: true });
+    await load({ fit: false });
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    $('#detail').addEventListener('close', onDetailClose);
   });
+
+  /* ---------- deep link: /#place-12 opens that place ---------- */
+  function openFromHash() {
+    const m = location.hash.match(/^#place-(\d+)$/);
+    const dlg = $('#detail');
+    if (m) { if (!dlg.open || currentId !== +m[1]) openDetail(+m[1], { fromHash: true }); }
+    else if (dlg.open) dlg.close();
+  }
+
+  function onDetailClose() {
+    currentId = null;
+    pins.forEach((p) => p.el?.classList.remove('active'));
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
 
   /* ---------- data ---------- */
   async function loadMeta() {
@@ -48,6 +69,8 @@
       $('#amenList').innerHTML = data
         .map((a) => `<label class="check"><input type="checkbox" value="${esc(a.slug)}"> ${esc(a.name)}</label>`)
         .join('');
+      $('#amenList').querySelectorAll('input').forEach((input) => (input.checked = state.f.amenities.includes(input.value)));
+      $('#amenCount').textContent = state.f.amenities.length ? `(${state.f.amenities.length})` : '';
     }
   }
 
@@ -57,6 +80,8 @@
     ['q', 'type', 'gender', 'min_price', 'max_price'].forEach((k) => f[k] !== '' && p.set(k, f[k]));
     f.amenities.forEach((a) => p.append('amenities[]', a));
     if (f.available) p.set('available', 1);
+    if (f.priced) p.set('priced', 1);
+    f.ids.forEach((id) => p.append('ids[]', id));
     if (f.near) {
       p.set('lat', f.near.lat);
       p.set('lng', f.near.lng);
@@ -73,6 +98,7 @@
       const res = await App.api('/listings?' + query());
       if (seq !== loadSeq) return; // a newer search already started
       state.listings = res.data;
+      state.total = res.meta?.total ?? res.data.length;
       render(fit);
     } catch (ex) {
       $('#count').textContent = 'Could not load places';
@@ -85,7 +111,8 @@
   function render(fit) {
     const items = visible();
     const n = items.length;
-    $('#count').textContent = n === 0 ? 'No places match' : `${n} place${n === 1 ? '' : 's'} found`;
+    const more = !state.savedOnly && state.total > n ? ` (showing the closest ${n}; narrow your search to see the rest)` : '';
+    $('#count').textContent = n === 0 ? 'No places match' : `${n} place${n === 1 ? '' : 's'} found${more}`;
     renderList(items);
     if (map) {
       renderPins(items);
@@ -97,14 +124,15 @@
   /* ---------- list ---------- */
   function renderList(items) {
     if (!items.length) {
-      $('#list').innerHTML = `<p class="empty">Try a wider radius, a higher max price, or fewer amenities.</p>`;
+      $('#list').innerHTML = `<p class="empty">${state.savedOnly ? 'You have not saved any of these places yet.' : 'Try a wider radius, a higher max price, or fewer amenities.'}<br><button type="button" class="link" id="resetFilters">Reset all filters</button></p>`;
+      $('#resetFilters').onclick = resetFilters;
       return;
     }
     $('#list').innerHTML = items.map(cardHtml).join('');
     $('#list').querySelectorAll('.card').forEach((el) => {
       const id = +el.dataset.id;
-      el.onclick = () => openDetail(id);
-      el.onkeydown = (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openDetail(id));
+      el.onclick = (e) => { if (!e.target.closest('.cmp')) openDetail(id); };
+      el.onkeydown = (e) => e.target === el && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openDetail(id));
       el.onmouseenter = () => pinElement(id)?.classList.add('active');
       el.onmouseleave = () => pinElement(id)?.classList.remove('active');
     });
@@ -112,33 +140,55 @@
 
   function cardHtml(l) {
     const photo = l.photos?.[0]?.url;
+    const initial = esc(l.name.charAt(0).toUpperCase());
     const thumb = photo
-      ? `<div class="thumb" style="background-image:url('${esc(photo)}')"></div>`
-      : `<div class="thumb" aria-hidden="true">${esc(l.name.replace(/^Demo\s+/, '').charAt(0))}</div>`;
-    const price = l.price_max && l.price_max > l.price_min ? `${App.peso(l.price_min)}–${App.peso(l.price_max)}` : App.peso(l.price_min);
+      ? `<div class="thumb" data-initial="${initial}"><img src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`
+      : `<div class="thumb" aria-hidden="true">${initial}</div>`;
+    const price = priceText(l);
     const rating = l.rating ? `<span class="stars">★</span> ${l.rating} (${l.reviews_count})` : 'No reviews yet';
     return `
       <article class="card" tabindex="0" role="button" data-id="${l.id}" aria-label="${esc(l.name)}">
         ${thumb}
         <div>
           <h3>${state.favs.has(l.id) ? '<span class="heart" aria-label="Saved">♥</span> ' : ''}${esc(l.name)}</h3>
-          <p class="price">${price} <small>per month</small></p>
+          <p class="price">${price}${l.price_min != null ? ' <small>per month</small>' : ''}</p>
           <div class="facts">
             <span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
             ${l.barangay ? `<span>${esc(l.barangay)}</span>` : ''}
             ${l.distance_km != null ? `<span>${l.distance_km} km away</span>` : ''}
           </div>
+          ${l.claimed ? (l.verified ? '<div class="facts"><span class="badge approved">Verified owner</span></div>' : '') : '<div class="facts"><span class="badge unclaimed">Not yet claimed</span></div>'}
           ${l.price_stale ? '<div class="facts"><span class="badge stale">Price may be outdated</span></div>' : ''}
           <div class="facts" style="margin-top:4px">
             <span>${rating}</span>
-            <span class="badge ${l.rooms_available > 0 ? 'open' : 'full'}">${l.rooms_available > 0 ? l.rooms_available + ' open' : 'Full'}</span>
+            ${roomsBadge(l, ' open')}
           </div>
+          <label class="check cmp"><input type="checkbox" data-cmp="${l.id}" ${state.compare.has(l.id) ? 'checked' : ''}> Compare</label>
         </div>
       </article>`;
   }
 
+  function priceText(l) {
+    if (l.price_min == null) return '<span class="muted">Price not listed</span>';
+    return l.price_max && l.price_max > l.price_min ? `${App.peso(l.price_min)}–${App.peso(l.price_max)}` : App.peso(l.price_min);
+  }
+
+  function roomsBadge(l, suffix) {
+    if (l.rooms_available == null) return '<span class="badge">Ask about rooms</span>';
+    return `<span class="badge ${l.rooms_available > 0 ? 'open' : 'full'}">${l.rooms_available > 0 ? l.rooms_available + suffix : 'Full'}</span>`;
+  }
+
+  // Remote photos can break (deleted post, hotlink blocked). Fall back to the letter tile or hide the image.
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (img.tagName !== 'IMG' || !img.closest('.thumb, .gallery')) return;
+    const thumb = img.closest('.thumb');
+    if (thumb) { thumb.textContent = thumb.dataset.initial || ''; thumb.setAttribute('aria-hidden', 'true'); }
+    else img.closest('figure')?.remove();
+  }, true);
+
   /* ---------- map pins ---------- */
-  const pinLabel = (n) => '₱' + (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : n);
+  const pinLabel = (n) => n == null ? 'Ask' : '₱' + (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : n);
 
   function renderPins(items) {
     clusterer.clearLayers();
@@ -148,7 +198,7 @@
         title: l.name,
         icon: L.divIcon({
           className: 'leaflet-pin-wrap',
-          html: `<button class="pin${l.rooms_available > 0 ? '' : ' full'}" aria-label="${esc(l.name)}, from ${l.price_min} pesos">${pinLabel(l.price_min)}</button>`,
+          html: `<button class="pin${l.rooms_available === 0 ? ' full' : ''}${l.price_min == null ? ' unpriced' : ''}" aria-label="${esc(l.name)}${l.price_min == null ? ', price not listed' : ', from ' + l.price_min + ' pesos'}">${pinLabel(l.price_min)}</button>`,
           iconSize: null,
         }),
       });
@@ -182,7 +232,48 @@
 
   function refresh(fit = true) {
     state.f.bbox = null;
+    $('#areaChip').hidden = true;
+    persistSearch();
     load({ fit });
+  }
+
+  // Searches are decisions users often revisit or send to someone else. Keep shareable filters in the URL.
+  function restoreSearch() {
+    const p = new URLSearchParams(location.search);
+    const f = state.f;
+    ['q', 'type', 'gender', 'min_price', 'max_price', 'sort'].forEach((key) => {
+      if (p.has(key)) f[key] = p.get(key);
+    });
+    f.amenities = p.getAll('amenities[]').slice(0, 30);
+    const legacyIds = (p.get('ids') || '').split(',').map(Number);
+    f.ids = [...new Set([...p.getAll('ids[]').map(Number), ...legacyIds])].filter((id) => id > 0).slice(0, 50);
+    f.available = p.get('available') === '1';
+    f.priced = p.get('priced') === '1';
+
+    $('#q').value = f.q;
+    $('#minPrice').value = f.min_price;
+    $('#maxPrice').value = f.max_price;
+    $('#gender').value = f.gender;
+    $('#sort').value = f.sort;
+    $('#available').checked = f.available;
+    $('#priced').checked = f.priced;
+    $('#typeSeg .on').classList.remove('on');
+    ($(`#typeSeg [data-type="${CSS.escape(f.type)}"]`) || $('#typeSeg [data-type=""]')).classList.add('on');
+  }
+
+  function persistSearch() {
+    const f = state.f;
+    const p = new URLSearchParams();
+    ['q', 'type', 'gender', 'min_price', 'max_price'].forEach((key) => {
+      if (f[key] !== '') p.set(key, f[key]);
+    });
+    if (f.sort !== 'newest') p.set('sort', f.sort);
+    f.amenities.forEach((amenity) => p.append('amenities[]', amenity));
+    if (f.ids.length) p.set('ids', f.ids.join(','));
+    if (f.available) p.set('available', '1');
+    if (f.priced) p.set('priced', '1');
+    const next = p.toString();
+    history.replaceState(null, '', location.pathname + (next ? `?${next}` : '') + location.hash);
   }
 
   function setNear(point, label) {
@@ -202,6 +293,19 @@
       }).addTo(map);
     }
     refresh();
+  }
+
+  function resetFilters() {
+    state.f = { ...state.f, q: '', type: '', gender: '', min_price: '', max_price: '', amenities: [], ids: [], available: false, priced: false, bbox: null };
+    $('#idsChip').hidden = true;
+    state.savedOnly = false;
+    ['#q', '#minPrice', '#maxPrice', '#gender'].forEach((s) => ($(s).value = ''));
+    ['#available', '#priced', '#savedOnly'].forEach((s) => ($(s).checked = false));
+    $('#amenList').querySelectorAll('input').forEach((i) => (i.checked = false));
+    $('#amenCount').textContent = '';
+    $('#typeSeg .on').classList.remove('on');
+    $('#typeSeg [data-type=""]').classList.add('on');
+    if (state.f.near) clearNear(); else refresh();
   }
 
   function clearNear() {
@@ -227,6 +331,23 @@
     $('#gender').onchange = (e) => { state.f.gender = e.target.value; refresh(); };
     $('#sort').onchange = (e) => { state.f.sort = e.target.value; refresh(false); };
     $('#available').onchange = (e) => { state.f.available = e.target.checked; refresh(); };
+    $('#priced').onchange = (e) => { state.f.priced = e.target.checked; refresh(); };
+    $('#clearArea').onclick = () => refresh(true);
+    $('#clearIds').onclick = () => { state.f.ids = []; $('#idsChip').hidden = true; history.replaceState(null, '', location.pathname); refresh(true); };
+
+    $('#list').addEventListener('change', (e) => {
+      const box = e.target.closest('[data-cmp]');
+      if (!box) return;
+      const id = +box.dataset.cmp;
+      if (!box.checked) state.compare.delete(id);
+      else if (state.compare.size >= 3) { box.checked = false; App.toast('You can compare up to 3 places at a time.'); }
+      else state.compare.set(id, state.listings.find((x) => x.id === id));
+      updateCompareBar();
+    });
+    $('#compareClear').onclick = () => { state.compare.clear(); updateCompareBar(); $('#list').querySelectorAll('[data-cmp]').forEach((b) => (b.checked = false)); };
+    $('#compareOpen').onclick = () => { $('#compareBody').innerHTML = compareHtml([...state.compare.values()]); $('#compareDlg').showModal(); };
+    $('#compareShare').onclick = () => copyLink([...state.compare.keys()]);
+    $('#shareSaved').onclick = () => copyLink([...state.favs]);
     $('#radius').onchange = (e) => { state.f.radius = +e.target.value; if (state.f.near) refresh(); };
     $('#savedOnly').onchange = async (e) => {
       if (e.target.checked && !App.user) {
@@ -263,7 +384,15 @@
     $('#nearMe').onclick = () => {
       if (!navigator.geolocation) return App.toast('This browser cannot share your location.');
       navigator.geolocation.getCurrentPosition(
-        (pos) => { $('#school').value = ''; setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude }, 'you'); },
+        (pos) => {
+          const { latitude: lat, longitude: lng } = pos.coords;
+          const b = C.bounds;
+          if (lat < b.south || lat > b.north || lng < b.west || lng > b.east) {
+            return App.toast('You seem to be outside the Davao Region. Pick a school to search near it instead.', 5000);
+          }
+          $('#school').value = '';
+          setNear({ lat, lng }, 'you');
+        },
         () => App.toast('Location is blocked. Allow it in your browser, or pick a school instead.'),
         { enableHighAccuracy: true, timeout: 8000 }
       );
@@ -272,6 +401,7 @@
     $('#areaBtn').onclick = () => {
       const b = map.getBounds();
       state.f.bbox = { south: b.getSouth(), north: b.getNorth(), west: b.getWest(), east: b.getEast() };
+      $('#areaChip').hidden = false;
       load({ fit: false });
     };
 
@@ -283,12 +413,15 @@
         state.savedOnly = false;
         $('#savedOnly').checked = false;
       }
+      $('#shareSaved').hidden = !state.favs.size;
       if (state.listings.length) render(false);
     });
   }
 
   /* ---------- detail dialog ---------- */
-  async function openDetail(id) {
+  async function openDetail(id, { fromHash = false } = {}) {
+    currentId = id;
+    if (!fromHash && location.hash !== '#place-' + id) history.pushState(null, '', '#place-' + id);
     pins.forEach((p) => p.el?.classList.remove('active'));
     pinElement(id)?.classList.add('active');
     const dlg = $('#detail');
@@ -297,15 +430,137 @@
 
     try {
       const { data: l } = await App.api('/listings/' + id);
+      if (currentId !== id) return; // the dialog moved on while this was loading
       $('#detailBody').innerHTML = detailHtml(l);
       wireDetail(l);
-      if (map) { lastProgrammatic = Date.now(); map.panTo([l.lat, l.lng]); }
+      if (map) {
+        lastProgrammatic = Date.now();
+        const marker = pins.get(id)?.m;
+        if (marker && clusterer.hasLayer(marker)) clusterer.zoomToShowLayer(marker, () => pinElement(id)?.classList.add('active'));
+        else map.panTo([l.lat, l.lng]);
+      }
     } catch (ex) {
       $('#detailBody').innerHTML = `<p class="error">${esc(ex.message)}</p>`;
     }
   }
 
+  /* ---------- compare + share ---------- */
+  function updateCompareBar() {
+    const n = state.compare.size;
+    $('#compareBar').hidden = n === 0;
+    $('#compareText').textContent = `${n} selected`;
+    $('#compareOpen').disabled = n < 2;
+  }
+
+  function compareHtml(items) {
+    const nearest = (l) => {
+      const s = nearestSchool(l);
+      return s ? `${s.km} km from ${esc(s.name)}` : '—';
+    };
+    const rows = [
+      ['Price per month', (l) => priceText(l)],
+      ['Type', (l) => esc(l.type_label)],
+      ['Who can stay', (l) => esc(l.gender_label)],
+      ['Rooms open', (l) => (l.rooms_available == null ? 'Ask' : l.rooms_available)],
+      ['Nearest campus', nearest],
+      ['Rating', (l) => (l.rating ? `${l.rating} ★ (${l.reviews_count})` : 'No reviews yet')],
+      ['Status', (l) => (l.claimed ? (l.verified ? 'Verified owner' : 'Owner-run') : 'Not yet claimed')],
+      ['Amenities', (l) => (l.amenities?.length ? l.amenities.map((a) => esc(a.name)).join(', ') : '—')],
+    ];
+    return `<table class="cmp-table"><thead><tr><th></th>${items.map((l) => `<th><a href="#place-${l.id}" data-open="${l.id}">${esc(l.name)}</a></th>`).join('')}</tr></thead><tbody>
+      ${rows.map(([label, fn]) => `<tr><th scope="row">${label}</th>${items.map((l) => `<td>${fn(l)}</td>`).join('')}</tr>`).join('')}
+    </tbody></table>`;
+  }
+
+  async function copyLink(ids) {
+    if (!ids.length) return App.toast('Nothing to share yet.');
+    const url = `${location.origin}/?ids=${ids.join(',')}`;
+    try { await navigator.clipboard.writeText(url); App.toast('Link copied. Anyone can open it to see this shortlist.', 4500); }
+    catch { window.prompt('Copy this link:', url); }
+  }
+
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-open]');
+    if (!a) return;
+    e.preventDefault();
+    $('#compareDlg').close();
+    openDetail(+a.dataset.open);
+  });
+
+  /* ---------- getting to campus + move-in cost ---------- */
+  const rad = (d) => (d * Math.PI) / 180;
+  function km(a, b) {
+    const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+    return 6371 * 2 * Math.asin(Math.sqrt(h));
+  }
+  // Straight-line distance understates real travel, so scale it by a typical road factor.
+  const ROAD = 1.3;
+  function trip(l, s) {
+    const road = km(l, s) * ROAD;
+    return { km: Math.round(road * 10) / 10, walk: Math.round((road / 4.8) * 60), ride: Math.round((road / 15) * 60) + 5 };
+  }
+  function nearestSchool(l) {
+    let best = null;
+    C.schools.forEach((s) => { const d = km(l, s); if (d <= 3 && (!best || d < best.d)) best = { d, name: s.name, km: Math.round(d * 10) / 10 }; });
+    return best;
+  }
+
+  function commuteHtml(l) {
+    const near = nearestSchool(l);
+    const pick = state.f.near ? C.schools.findIndex((s) => s.lat === state.f.near.lat && s.lng === state.f.near.lng) : -1;
+    const chosen = pick >= 0 ? pick : near ? C.schools.findIndex((s) => s.name === near.name) : 0;
+    return `
+      <div class="d-sec" id="commuteSec">
+        <h3>Getting to campus</h3>
+        <label>Which campus? <select id="commuteSchool">${C.schools.map((s, i) => `<option value="${i}" ${i === chosen ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+        <p id="commuteOut" style="margin-top:6px"></p>
+        <p class="hint">Estimates from the map, not live traffic. By jeepney or tricycle includes a few minutes of waiting.</p>
+      </div>`;
+  }
+
+  function wireCommute(l) {
+    const out = () => {
+      const s = C.schools[+$('#commuteSchool').value];
+      const t = trip(l, s);
+      $('#commuteOut').innerHTML = `About <strong>${t.km} km</strong> by road · <strong>~${t.walk} min</strong> walking · <strong>~${t.ride} min</strong> by jeepney or tricycle`;
+    };
+    $('#commuteSchool').onchange = out;
+    out();
+  }
+
+  function costHtml(l) {
+    if (l.price_min == null) return '';
+    return `
+      <div class="d-sec" id="costSec">
+        <h3>Cost to move in</h3>
+        <div class="row3">
+          <label>Months in advance <input type="number" id="advMonths" min="0" max="6" value="1"></label>
+          <label>Months of deposit <input type="number" id="depMonths" min="0" max="6" value="1"></label>
+          <label>Monthly price (₱) <input type="number" id="costPrice" min="0" step="50" value="${l.price_min}"></label>
+        </div>
+        <p id="costOut" style="margin-top:6px"></p>
+        <p class="hint">Typical terms are one month advance and one month deposit. Ask the owner what they really require, and get a receipt.</p>
+      </div>`;
+  }
+
+  function wireCost(l) {
+    if (!$('#costSec')) return;
+    const out = () => {
+      const price = +$('#costPrice').value || 0;
+      const adv = +$('#advMonths').value || 0;
+      const dep = +$('#depMonths').value || 0;
+      $('#costOut').innerHTML = `Pay at move-in: <strong>${App.peso(price * (adv + dep))}</strong> <span class="muted">(${App.peso(price)} × ${adv + dep}), then ${App.peso(price)} each month.</span>`;
+    };
+    ['#advMonths', '#depMonths', '#costPrice'].forEach((s) => ($(s).oninput = out));
+    out();
+  }
+
   function trustHtml(l) {
+    if (!l.claimed && l.price_min != null) {
+      const d = l.price_age_days;
+      return `<p class="trust warn">Price reported by the community${d == null ? '' : ' ' + (d === 0 ? 'today' : d + ' day(s) ago')}, not confirmed by an owner. Ask before you visit.</p>`;
+    }
+    if (!l.claimed) return '<p class="trust warn">Not yet claimed by an owner. Rates, rooms and rules are unconfirmed, so call or message first.</p>';
     if (l.price_age_days == null) return '<p class="trust warn">The owner has not confirmed this price yet. Ask before you visit.</p>';
     const d = l.price_age_days;
     const when = d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`;
@@ -338,7 +593,35 @@
       </div>`;
   }
 
-  function reportHtml() {
+  function unclaimedContactHtml(l) {
+    return `
+      <div class="d-sec" id="inquirySec">
+        <h3>Contact this place</h3>
+        <p>This place has no owner on Dorm Finder yet, so online inquiries are off. ${l.contact_phone ? 'Call the number above' : 'Check its Facebook page or visit in person'}, and confirm the rate and room before you pay anything.</p>
+        <p style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" id="claimBtn">I own this place — claim it</button></p>
+      </div>
+      <details class="d-sec report" id="suggestSec">
+        <summary>Know the price or have a photo? Help other students</summary>
+        <form id="suggestForm" novalidate>
+          <div class="row2">
+            <label>Monthly price (₱) <input type="number" name="price_min" min="0" step="50" inputmode="numeric"></label>
+            <label>Highest price (₱, optional) <input type="number" name="price_max" min="0" step="50" inputmode="numeric"></label>
+          </div>
+          <div class="row2">
+            <label>Rooms or beds open <input type="number" name="rooms_available" min="0"></label>
+            <label>Phone number <input name="contact_phone" inputmode="tel" maxlength="30" placeholder="09XX XXX XXXX"></label>
+          </div>
+          <label>Photo link (https, optional) <input type="url" name="photo_url" maxlength="500" placeholder="https://..."></label>
+          <label>Photo credit (optional) <input name="photo_credit" maxlength="120" placeholder="Photo: your name"></label>
+          <label>How do you know? (optional) <textarea name="note" maxlength="500" placeholder="I stayed here in 2026 / I called the owner on…"></textarea></label>
+          <p class="hint">Only share photos you took or have permission to use. An admin reviews every suggestion before it appears.</p>
+          <p class="error" id="suggestErr" role="alert"></p>
+          <button class="btn btn-sm">Send suggestion</button>
+        </form>
+      </details>`;
+  }
+
+  function reportHtml(l) {
     return `
       <details class="report d-sec">
         <summary>Report a problem with this listing</summary>
@@ -349,6 +632,7 @@
               <option value="not_available">It is full or no longer available</option>
               <option value="wrong_location">The location pin is wrong</option>
               <option value="scam">Looks like a scam</option>
+              ${l.claimed ? '' : '<option value="claim">I am the owner and want to claim this place</option>'}
               <option value="other">Something else</option>
             </select>
           </label>
@@ -360,38 +644,46 @@
   }
 
   function detailHtml(l) {
-    const price = l.price_max && l.price_max > l.price_min ? `${App.peso(l.price_min)}–${App.peso(l.price_max)}` : App.peso(l.price_min);
+    const price = priceText(l);
     const gallery = l.photos.length
-      ? l.photos.map((p) => `<img src="${esc(p.url)}" alt="Photo of ${esc(l.name)}" loading="lazy">`).join('')
+      ? l.photos.map((p) => `<figure><img src="${esc(p.url)}" alt="Photo of ${esc(l.name)}" loading="lazy" referrerpolicy="no-referrer">${p.credit ? `<figcaption>${esc(p.credit)}</figcaption>` : ''}</figure>`).join('')
       : `<div class="ph">No photos yet</div>`;
-    const dir = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${C.center.lat},${C.center.lng};${l.lat},${l.lng}`;
-    const tel = String(l.contact_phone).replace(/[^\d+]/g, '');
-    const fb = l.facebook_url && /^https?:\/\//.test(l.facebook_url) ? l.facebook_url : null;
+    // No fixed origin: Google Maps starts from the viewer's own location.
+    const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`;
+    const osm = `https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=18/${l.lat}/${l.lng}`;
+    const tel = String(l.contact_phone || '').replace(/[^\d+]/g, '');
+    const web = (u) => (u && /^https?:\/\//.test(u) ? u : null);
+    const fb = web(l.facebook_url);
+    const site = web(l.website_url);
 
     const reviews = l.reviews.length
-      ? l.reviews.map((r) => `<div class="review"><span class="stars">${App.stars(r.rating)}</span> <strong>${esc(r.user)}</strong> <span class="muted">${esc(r.created_at)}</span>${r.comment ? `<p>${esc(r.comment)}</p>` : ''}</div>`).join('')
+      ? l.reviews.map((r) => `<div class="review"><span class="stars">${App.stars(r.rating)}</span> <strong>${esc(r.user)}</strong>${r.verified ? ' <span class="badge approved" title="They messaged this place through Dorm Finder before reviewing">Verified contact</span>' : ''} <span class="muted">${esc(r.created_at)}</span>${r.comment ? `<p>${esc(r.comment)}</p>` : ''}</div>`).join('')
       : `<p class="muted">No reviews yet. Stayed here? Be the first to leave one.</p>`;
 
     return `
       <h2>${esc(l.name)}</h2>
       <p class="muted" style="margin:0 0 12px">${esc(l.address)}</p>
       <div class="gallery">${gallery}</div>
-      <div class="d-price">${price} <small class="muted" style="font:500 14px 'Figtree'">per month</small></div>
+      <div class="d-price">${price}${l.price_min != null ? ' <small class="muted" style="font-weight:500;font-size:14px">per month</small>' : ''}</div>
       ${trustHtml(l)}
+      ${costHtml(l)}
+      ${commuteHtml(l)}
       <div class="tags">
         <span class="badge">${esc(l.type_label)}</span>
         <span class="badge">${esc(l.gender_label)}</span>
-        <span class="badge ${l.rooms_available > 0 ? 'open' : 'full'}">${l.rooms_available > 0 ? l.rooms_available + ' room(s) open' : 'Currently full'}</span>
+        ${l.claimed ? roomsBadge(l, ' room(s) open') : '<span class="badge unclaimed">Not yet claimed</span>'}
+        ${l.verified ? '<span class="badge approved" title="An admin confirmed this owner by phone">Verified owner</span>' : ''}
         ${l.rating ? `<span class="badge"><span class="stars">★</span> ${l.rating} (${l.reviews_count})</span>` : ''}
       </div>
       <div class="d-actions">
-        <a class="btn" href="tel:${esc(tel)}">Call ${esc(l.contact_phone)}</a>
+        ${tel ? `<a class="btn" href="tel:${esc(tel)}">Call ${esc(l.contact_phone)}</a>` : ''}
         ${fb ? `<a class="btn btn-ghost" href="${esc(fb)}" target="_blank" rel="noopener noreferrer">Facebook page</a>` : ''}
-        <a class="btn btn-ghost" href="${dir}" target="_blank" rel="noopener noreferrer">Directions in OpenStreetMap</a>
+        ${site ? `<a class="btn btn-ghost" href="${esc(site)}" target="_blank" rel="noopener noreferrer">Website</a>` : ''}
+        <a class="btn btn-ghost" href="${gmaps}" target="_blank" rel="noopener noreferrer">Directions</a>
         <button class="btn btn-ghost" id="favBtn">${state.favs.has(l.id) ? '♥ Saved' : '♡ Save'}</button>
       </div>
       ${l.contact_name ? `<p class="muted">Contact: ${esc(l.contact_name)}</p>` : ''}
-      ${inquiryHtml(l)}
+      ${l.claimed ? inquiryHtml(l) : unclaimedContactHtml(l)}
       ${l.description ? `<div class="d-sec"><h3>About this place</h3><p>${esc(l.description)}</p></div>` : ''}
       ${l.amenities.length ? `<div class="d-sec"><h3>Amenities</h3><div class="tags">${l.amenities.map((a) => `<span class="badge">${esc(a.name)}</span>`).join('')}</div></div>` : ''}
       ${l.house_rules ? `<div class="d-sec"><h3>House rules</h3><p>${esc(l.house_rules)}</p></div>` : ''}
@@ -402,26 +694,54 @@
           <div class="rate-pick" role="radiogroup" aria-label="Your rating">
             ${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="rating" value="${n}" ${n === 5 ? 'checked' : ''}> ${n} ★</label>`).join('')}
           </div>
+          <label class="check"><input type="checkbox" name="stayed" required> I stayed at or visited this place</label>
           <label>Your review <textarea name="comment" maxlength="1000" placeholder="Noise, water pressure, owner, curfew…"></textarea></label>
           <p class="error" id="reviewErr"></p>
           <button class="btn btn-sm">Post review</button>
         </form>
       </div>
-      ${reportHtml()}`;
+      ${reportHtml(l)}
+      <p class="muted" style="font-size:12px;margin-top:14px"><a href="${osm}" target="_blank" rel="noopener noreferrer">View on OpenStreetMap</a>${l.claimed ? '' : ' · Location data © OpenStreetMap contributors'}</p>`;
   }
 
   function wireDetail(l) {
+    wireCommute(l);
+    wireCost(l);
     $('#favBtn').onclick = async () => {
       if (!App.user && !(await App.openAuth('login'))) return;
       try {
         const { favorited } = await App.api(`/listings/${l.id}/favorite`, { method: 'POST' });
         favorited ? state.favs.add(l.id) : state.favs.delete(l.id);
         $('#favBtn').textContent = favorited ? '♥ Saved' : '♡ Save';
+        $('#shareSaved').hidden = !state.favs.size;
         render(false);
       } catch (ex) { App.toast(ex.message); }
     };
 
-    $('#inqForm').onsubmit = async (e) => {
+    $('#claimBtn')?.addEventListener('click', () => {
+      const d = $('#detailBody details.report');
+      d.open = true;
+      d.querySelector('[name=reason]').value = 'claim';
+      d.querySelector('[name=message]').placeholder = 'Your name, phone number and how we can verify you own this place';
+      d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    if ($('#suggestForm')) $('#suggestForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (!App.user && !(await App.openAuth('login'))) return;
+      const f = e.target;
+      const body = {};
+      ['price_min', 'price_max', 'rooms_available'].forEach((k) => { if (f[k].value !== '') body[k] = +f[k].value; });
+      ['contact_phone', 'photo_url', 'photo_credit', 'note'].forEach((k) => { if (f[k].value.trim()) body[k] = f[k].value.trim(); });
+      try {
+        await App.api(`/listings/${l.id}/suggestions`, { method: 'POST', body });
+        $('#suggestSec').outerHTML = '<p class="ok-note">Thank you! An admin will review your suggestion before it goes live.</p>';
+      } catch (ex) {
+        $('#suggestErr').textContent = Object.values(ex.errors || {}).flat()[0] || ex.message;
+      }
+    };
+
+    if ($('#inqForm')) $('#inqForm').onsubmit = async (e) => {
       e.preventDefault();
       const f = e.target;
       const err = $('#inqErr');
@@ -444,7 +764,7 @@
       const f = e.target;
       try {
         await App.api(`/listings/${l.id}/reports`, { method: 'POST', body: { reason: f.reason.value, message: f.message.value.trim() || null } });
-        App.toast('Thanks. An admin will look into this.', 4500);
+        App.toast(f.reason.value === 'claim' ? 'Thanks. An admin will contact you to verify ownership.' : 'Thanks. An admin will look into this.', 4500);
         f.closest('details').open = false;
         f.reset();
       } catch (ex) {
@@ -457,7 +777,7 @@
       if (!App.user && !(await App.openAuth('login'))) return;
       const f = e.target;
       try {
-        await App.api(`/listings/${l.id}/reviews`, { method: 'POST', body: { rating: +f.rating.value, comment: f.comment.value.trim() || null } });
+        await App.api(`/listings/${l.id}/reviews`, { method: 'POST', body: { rating: +f.rating.value, comment: f.comment.value.trim() || null, stayed: f.stayed.checked } });
         App.toast('Review posted.');
         openDetail(l.id);
         load();

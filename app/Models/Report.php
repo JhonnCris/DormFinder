@@ -11,6 +11,7 @@ class Report extends Model
         'not_available' => 'Not available',
         'wrong_location' => 'Wrong location',
         'scam' => 'Possible scam',
+        'claim' => 'Owner wants to claim this place',
         'other' => 'Other problem',
     ];
 

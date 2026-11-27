@@ -3,7 +3,7 @@
 @section('body_class', 'page-finder')
 
 @section('content')
-<main class="finder">
+<main id="main" class="finder">
     <section class="panel" aria-label="Search and results">
         <div class="filters">
             <label class="search">
@@ -50,7 +50,9 @@
             <div class="row2 tight">
                 <label class="check"><input id="available" type="checkbox"> Rooms available now</label>
                 <label class="check"><input id="savedOnly" type="checkbox"> Saved only</label>
+                <label class="check"><input id="priced" type="checkbox"> Only places with a listed price</label>
             </div>
+            <button type="button" class="link" id="shareSaved" hidden>Copy a link to share my saved places</button>
             <label>Sort by
                 <select id="sort">
                     <option value="newest">Newest</option>
@@ -63,7 +65,10 @@
         </div>
 
         <div class="results-head"><h1 id="count">Loading places…</h1></div>
+        <p id="idsChip" class="chip-note" hidden>Showing a shared shortlist. <button type="button" class="link" id="clearIds">Show all places</button></p>
+        <p id="areaChip" class="chip-note" hidden>Showing only the map area you searched. <button type="button" class="link" id="clearArea">Show all</button></p>
         <div id="list" class="list" aria-live="polite"></div>
+        <p class="credit">Places marked <strong>Not yet claimed</strong> come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (© OpenStreetMap contributors). Rates and availability are unconfirmed until the owner claims the place.</p>
     </section>
 
     <section class="map-wrap" aria-label="Map">
@@ -71,6 +76,19 @@
         <button type="button" id="areaBtn" class="btn area-btn" hidden>Search this area</button>
     </section>
 </main>
+
+<div id="compareBar" class="compare-bar" hidden>
+    <span id="compareText"></span>
+    <button type="button" class="btn btn-sm" id="compareOpen">Compare</button>
+    <button type="button" class="link" id="compareClear">Clear</button>
+</div>
+
+<dialog id="compareDlg" class="dialog dialog-wide">
+    <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
+    <h2>Compare places</h2>
+    <div id="compareBody" style="overflow-x:auto"></div>
+    <p style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="compareShare">Copy a link to this comparison</button></p>
+</dialog>
 
 <dialog id="detail" class="dialog dialog-wide">
     <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>

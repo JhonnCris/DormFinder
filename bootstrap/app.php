@@ -13,7 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['role' => EnsureRole::class]);
+        // Behind a load balancer or proxy (Cloud, Nginx, Cloudflare) the real client IP and https come from its headers.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : explode(',', $proxies));
+        }
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->alias(['role' => EnsureRole::class, 'verified.email' => \App\Http\Middleware\EnsureEmailVerified::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

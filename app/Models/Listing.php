@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Listing extends Model
 {
+    use \Illuminate\Database\Eloquent\Factories\HasFactory;
+
     public const TYPES = [
         'dorm' => 'Dormitory',
         'boarding_house' => 'Boarding house',
@@ -24,7 +27,7 @@ class Listing extends Model
     protected $fillable = [
         'name', 'type', 'gender_policy', 'description', 'house_rules', 'address',
         'barangay', 'lat', 'lng', 'google_place_id', 'price_min', 'price_max',
-        'rooms_available', 'contact_name', 'contact_phone', 'facebook_url',
+        'rooms_available', 'contact_name', 'contact_phone', 'facebook_url', 'website_url',
     ];
 
     protected function casts(): array
@@ -36,6 +39,7 @@ class Listing extends Model
             'price_max' => 'integer',
             'rooms_available' => 'integer',
             'price_confirmed_at' => 'datetime',
+            'verified_at' => 'datetime',
         ];
     }
 
@@ -44,6 +48,12 @@ class Listing extends Model
         static::creating(function (Listing $listing): void {
             $listing->slug = Str::slug($listing->name).'-'.Str::lower(Str::random(6));
         });
+    }
+
+    /** True once a real owner has posted or claimed the place (vs. an unclaimed OpenStreetMap import). */
+    public function isClaimed(): bool
+    {
+        return $this->source !== 'osm';
     }
 
     public function owner()
@@ -61,6 +71,11 @@ class Listing extends Model
         return $this->belongsToMany(Amenity::class, 'amenity_listing');
     }
 
+    public function reports()
+    {
+        return $this->hasMany(Report::class);
+    }
+
     public function reviews()
     {
         return $this->hasMany(Review::class);
@@ -69,6 +84,13 @@ class Listing extends Model
     public function favoritedBy()
     {
         return $this->belongsToMany(User::class, 'favorites')->withTimestamps();
+    }
+
+    /** Bumping this version makes every cached public search stale at once. */
+    public static function flushCache(): void
+    {
+        Cache::add('listings:version', 1);
+        Cache::increment('listings:version');
     }
 
     public function scopeApproved(Builder $query): Builder
@@ -80,7 +102,13 @@ class Listing extends Model
     {
         $distance = '(6371 * acos(cos(radians(?)) * cos(radians(lat)) * cos(radians(lng) - radians(?)) + sin(radians(?)) * sin(radians(lat))))';
 
+        // Cheap box test first so the database can use the lat/lng index before doing trigonometry.
+        $dLat = $radius / 111.0;
+        $dLng = $radius / (111.0 * max(0.01, cos(deg2rad($lat))));
+
         return $query->select('listings.*')
+            ->whereBetween('lat', [$lat - $dLat, $lat + $dLat])
+            ->whereBetween('lng', [$lng - $dLng, $lng + $dLng])
             ->selectRaw("$distance as distance_km", [$lat, $lng, $lat])
             ->having('distance_km', '<=', $radius);
     }
@@ -95,11 +123,13 @@ class Listing extends Model
             }))
             ->when($filters['type'] ?? null, fn (Builder $q, string $value) => $q->where('type', $value))
             ->when($filters['gender'] ?? null, fn (Builder $q, string $value) => $q->whereIn('gender_policy', [$value, 'any']))
-            ->when(isset($filters['min_price']), fn (Builder $q) => $q->where(function (Builder $q) use ($filters) {
-                $q->whereNull('price_max')->where('price_min', '<=', $filters['min_price'])
-                    ->orWhere('price_max', '>=', $filters['min_price']);
-            }))
-            ->when(isset($filters['max_price']), fn (Builder $q) => $q->where('price_min', '<=', $filters['max_price']))
+            // Places with no listed price stay visible unless the student asks for priced places only.
+            ->when(isset($filters['min_price']), fn (Builder $q) => $q->where(fn (Builder $q) => $q
+                ->whereNull('price_min')->orWhereRaw('coalesce(price_max, price_min) >= ?', [$filters['min_price']])))
+            ->when(isset($filters['max_price']), fn (Builder $q) => $q->where(fn (Builder $q) => $q
+                ->whereNull('price_min')->orWhere('price_min', '<=', $filters['max_price'])))
+            ->when($filters['ids'] ?? [], fn (Builder $q, array $ids) => $q->whereIn('listings.id', $ids))
+            ->when($filters['priced'] ?? false, fn (Builder $q) => $q->whereNotNull('price_min'))
             ->when($filters['available'] ?? false, fn (Builder $q) => $q->where('rooms_available', '>', 0))
             ->when($filters['amenities'] ?? [], fn (Builder $q, array $values) => $q->whereHas('amenities', fn (Builder $q) => $q->whereIn('slug', $values)))
             ->when(isset($filters['south'], $filters['north'], $filters['west'], $filters['east']), fn (Builder $q) => $q

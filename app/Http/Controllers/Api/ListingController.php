@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ListingRequest;
 use App\Http\Resources\ListingResource;
 use App\Models\Listing;
+use App\Services\PhotoRehoster;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -26,6 +28,9 @@ class ListingController extends Controller
             'amenities'   => 'nullable|array',
             'amenities.*' => 'string|max:50',
             'available' => 'nullable|boolean',
+            'priced'    => 'nullable|boolean',
+            'ids'       => 'nullable|array|max:50',
+            'ids.*'     => 'integer',
             'lat'       => 'nullable|numeric|between:-90,90|required_with:lng',
             'lng'       => 'nullable|numeric|between:-180,180|required_with:lat',
             'radius'    => 'nullable|numeric|min:0.1|max:50',      // km
@@ -35,6 +40,16 @@ class ListingController extends Controller
             'per_page'  => 'nullable|integer|min:1|max:200',
         ]);
 
+        // Public searches are identical for everyone, so keep each answer for a minute.
+        // Saving a listing, photo or review bumps the cache version (see Listing::flushCache).
+        $version = Cache::get('listings:version', 1);
+        $key = "listings:v$version:".md5(http_build_query($request->query()));
+
+        return response()->json(Cache::remember($key, 60, fn () => $this->search($f)));
+    }
+
+    private function search(array $f): array
+    {
         $hasPoint = isset($f['lat'], $f['lng']);
         $sort = $f['sort'] ?? 'newest';
 
@@ -51,15 +66,15 @@ class ListingController extends Controller
 
         match (true) {
             $sort === 'nearest' && $hasPoint => $query->orderBy('distance_km'),
-            $sort === 'price_asc'            => $query->orderBy('price_min'),
-            $sort === 'price_desc'           => $query->orderByDesc('price_min'),
+            $sort === 'price_asc'            => $query->orderByRaw('price_min is null')->orderBy('price_min'),
+            $sort === 'price_desc'           => $query->orderByRaw('price_min is null')->orderByDesc('price_min'),
             $sort === 'rating'               => $query->orderByDesc('reviews_avg_rating'),
-            default                          => $query->orderByDesc('listings.id'),
+            default                          => $query->orderByRaw("listings.source = 'owner' desc")->orderByDesc('listings.id'),
         };
 
         return ListingResource::collection(
             $query->paginate($f['per_page'] ?? 20)->withQueryString()
-        );
+        )->response()->getData(true);
     }
 
     public function show(Request $request, Listing $listing)
@@ -88,12 +103,16 @@ class ListingController extends Controller
     {
         $user = $request->user();
 
-        $listing = $user->listings()->make($request->safe()->except(['amenities', 'photos', 'remove_photo_ids']));
+        $this->ensurePhotoLimit($request);
+
+        $listing = $user->listings()->make($request->safe()->except(['amenities', 'photos', 'photo_urls', 'remove_photo_ids']));
         $listing->status = $user->isAdmin() ? 'approved' : 'pending';
         $listing->price_confirmed_at = now();
+        $listing->price_source = 'owner';
         $listing->save();
 
         $listing->amenities()->sync($request->input('amenities', []));
+        Listing::flushCache();
         $this->storePhotos($listing, $request);
 
         return (new ListingResource($listing->load(['photos', 'amenities'])))
@@ -107,15 +126,14 @@ class ListingController extends Controller
         $remove = $request->input('remove_photo_ids', []);
         $remaining = $listing->photos()->whereNotIn('id', $remove)->count();
 
-        if ($remaining + count($request->file('photos', [])) > self::MAX_PHOTOS) {
-            throw ValidationException::withMessages(['photos' => 'A listing can have up to ' . self::MAX_PHOTOS . ' photos.']);
-        }
+        $this->ensurePhotoLimit($request, $remaining);
 
-        $listing->fill($request->safe()->except(['amenities', 'photos', 'remove_photo_ids']));
+        $listing->fill($request->safe()->except(['amenities', 'photos', 'photo_urls', 'remove_photo_ids']));
 
         // Changing the price counts as confirming it today.
         if ($listing->isDirty(['price_min', 'price_max'])) {
             $listing->price_confirmed_at = now();
+            $listing->price_source = 'owner';
         }
 
         // A rejected listing goes back into the review queue once the owner edits it.
@@ -125,9 +143,10 @@ class ListingController extends Controller
         $listing->save();
 
         $listing->amenities()->sync($request->input('amenities', []));
+        Listing::flushCache();
 
         $listing->photos()->whereIn('id', $remove)->get()->each(function ($photo) {
-            Storage::disk('public')->delete($photo->path);
+            if ($photo->path) Storage::disk('public')->delete($photo->path);
             $photo->delete();
         });
         $this->storePhotos($listing, $request);
@@ -140,7 +159,7 @@ class ListingController extends Controller
     {
         $this->authorizeOwner($request, $listing);
 
-        $listing->forceFill(['price_confirmed_at' => now()])->save();
+        $listing->forceFill(['price_confirmed_at' => now(), 'price_source' => 'owner'])->save();
 
         return new ListingResource($listing->load(['photos', 'amenities']));
     }
@@ -169,6 +188,23 @@ class ListingController extends Controller
             $listing->photos()->create([
                 'path' => $file->store("listings/{$listing->id}", 'public'),
                 'sort' => ++$sort,
+            ]);
+        }
+
+        foreach (array_unique($request->input('photo_urls', [])) as $url) {
+            $photo = $listing->photos()->create(['url' => $url, 'sort' => ++$sort]);
+            app(PhotoRehoster::class)->rehost($photo); // keeps the link if the copy fails
+        }
+    }
+
+    /** Reject a combined set of uploaded files and linked photos above the product limit. */
+    private function ensurePhotoLimit(Request $request, int $existing = 0): void
+    {
+        $incoming = count($request->file('photos', [])) + count(array_unique($request->input('photo_urls', [])));
+
+        if ($existing + $incoming > self::MAX_PHOTOS) {
+            throw ValidationException::withMessages([
+                'photos' => 'A listing can have up to ' . self::MAX_PHOTOS . ' photos.',
             ]);
         }
     }

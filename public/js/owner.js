@@ -35,6 +35,12 @@
 
     if (!amenities.length) amenities = (await App.api('/amenities')).data;
 
+    if (new URLSearchParams(location.search).get('verified')) {
+      history.replaceState(null, '', '/owner');
+      await App.loadUser();
+      App.toast('Email verified. You can post listings now.', 4500);
+    }
+
     let newCount = 0;
     try { newCount = (await App.api('/my/inquiries?status=new')).new_count; } catch {}
 
@@ -43,12 +49,19 @@
       ['inquiries', `Inquiries${newCount ? ` (${newCount} new)` : ''}`],
       ['form', editing ? 'Edit listing' : 'Post a listing'],
     ];
-    if (App.user.role === 'admin') tabs.push(['queue', 'Review queue'], ['reports', 'Reports']);
+    if (App.user.role === 'admin') tabs.unshift(['overview', 'Overview']);
+    if (App.user.role === 'admin') tabs.push(['queue', 'Review queue'], ['suggestions', 'Suggestions'], ['reports', 'Reports'], ['places', 'Owners & verification']);
 
     root.innerHTML = `
       <h1>Owner dashboard</h1>
+      ${App.user.verified ? '' : '<div class="notice"><strong>Verify your email to post or edit listings.</strong> We sent a link to ' + esc(App.user.email) + '. <button class="link" id="resendBtn">Resend the link</button></div>'}
       <div class="tabs" role="tablist">${tabs.map(([k, label]) => `<button role="tab" data-tab="${k}" class="${tab === k ? 'on' : ''}">${label}</button>`).join('')}</div>
       <div id="tabBody"></div>`;
+    const resend = document.getElementById('resendBtn');
+    if (resend) resend.onclick = async () => {
+      try { App.toast((await App.api('/email/verification-notification', { method: 'POST' })).message, 4500); }
+      catch (ex) { App.toast(ex.message); }
+    };
     root.querySelector('.tabs').onclick = (e) => {
       const b = e.target.closest('[data-tab]');
       if (!b) return;
@@ -57,11 +70,14 @@
       render();
     };
 
+    if (tab === 'overview') return renderOverview();
     if (tab === 'mine') return renderMine();
     if (tab === 'inquiries') return renderInquiries();
     if (tab === 'form') return renderForm();
     if (tab === 'queue') return renderQueue();
     if (tab === 'reports') return renderReports();
+    if (tab === 'suggestions') return renderSuggestions();
+    if (tab === 'places') return renderPlaces();
   }
 
   /* ---------- my listings ---------- */
@@ -76,17 +92,22 @@
       return;
     }
 
+    const unpriced = data.filter((l) => l.price_min == null);
     const staleCount = data.filter((l) => l.price_stale).length;
     const banner = staleCount
       ? `<div class="notice"><strong>${staleCount} of your listings ${staleCount === 1 ? 'has a price' : 'have prices'} not confirmed in over ${C.priceStaleDays} days.</strong> Students see a "may be outdated" warning until you confirm. Use "Price is still correct" below, or edit the price.</div>`
       : '';
 
-    body.innerHTML = banner + `<div class="panelbox">${data.map((l) => `
+    const claimBanner = unpriced.length
+      ? `<div class="notice"><strong>${unpriced.length === 1 ? 'A place you claimed has' : unpriced.length + ' places you claimed have'} no price yet.</strong> Click Edit to add your rates, rooms, contact details and photos so students can contact you.</div>`
+      : '';
+
+    body.innerHTML = claimBanner + banner + `<div class="panelbox">${data.map((l) => `
       <div class="my-item">
         <div>
           <h3>${esc(l.name)}</h3>
-          <div class="facts"><span>${esc(l.type_label)}</span><span>${App.peso(l.price_min)} per month</span><span>${l.rooms_available} room(s) open</span> ${statusBadge(l.status)}</div>
-          <div class="facts"><span class="${l.price_stale ? 'stale-txt' : ''}">${priceAge(l)}</span> <button class="link" data-confirm="${l.id}">Price is still correct</button></div>
+          <div class="facts"><span>${esc(l.type_label)}</span><span>${l.price_min == null ? 'No price yet' : App.peso(l.price_min) + ' per month'}</span><span>${l.rooms_available ?? '?'} room(s) open</span> ${statusBadge(l.status)}</div>
+          ${l.price_min == null ? '' : `<div class="facts"><span class="${l.price_stale ? 'stale-txt' : ''}">${priceAge(l)}</span> <button class="link" data-confirm="${l.id}">Price is still correct</button></div>`}
         </div>
         <div class="my-actions">
           <button class="btn btn-ghost btn-sm" data-edit="${l.id}">Edit</button>
@@ -153,6 +174,7 @@
         <label>Contact number <input name="contact_phone" required maxlength="30" inputmode="tel" value="${v('contact_phone', App.user.phone || '')}" placeholder="09XX XXX XXXX"></label>
       </div>
       <label>Facebook page link (optional) <input name="facebook_url" type="url" maxlength="255" value="${v('facebook_url')}" placeholder="https://facebook.com/..."></label>
+      <label>Website (optional) <input name="website_url" type="url" maxlength="255" value="${v('website_url')}" placeholder="https://..."></label>
       <label>Description <textarea name="description" maxlength="3000">${v('description')}</textarea></label>
       <label>House rules <textarea name="house_rules" maxlength="2000" placeholder="Curfew, visitors, deposit, advance payment…">${v('house_rules')}</textarea></label>
 
@@ -160,8 +182,12 @@
         ${amenities.map((a) => `<label class="check"><input type="checkbox" name="amenities[]" value="${a.id}" ${have.has(a.id) ? 'checked' : ''}> ${esc(a.name)}</label>`).join('')}
       </fieldset>
 
-      ${l?.photos?.length ? `<div><label>Current photos (tick to remove)</label><div class="photo-edit">${l.photos.map((p) => `<figure><img src="${esc(p.url)}" alt=""><label class="check"><input type="checkbox" name="remove_photo_ids[]" value="${p.id}"> Remove</label></figure>`).join('')}</div></div>` : ''}
+      ${l?.photos?.length ? `<div><label>Current photos (tick to remove)</label><div class="photo-edit">${l.photos.map((p) => `<figure><img src="${esc(p.url)}" alt="" referrerpolicy="no-referrer"><label class="check"><input type="checkbox" name="remove_photo_ids[]" value="${p.id}"> Remove</label></figure>`).join('')}</div></div>` : ''}
       <label>Add photos (up to 6 total, JPG/PNG/WebP, 4 MB each) <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple></label>
+      <label>Or paste photo links (one per line, https only)
+        <textarea name="photo_urls_text" rows="3" placeholder="https://...jpg"></textarea>
+      </label>
+      <p class="hint">Right-click a photo on your own Facebook page or website and choose "Copy image address". Only use photos you own or have permission to show.</p>
 
       <p class="error" id="formErr" role="alert"></p>
       <div><button class="btn" id="saveBtn">${l ? 'Save changes' : 'Submit for review'}</button></div>
@@ -180,6 +206,10 @@
 
       const fd = new FormData(form);
       if (!form.elements['photos[]'].files.length) fd.delete('photos[]');
+      const links = fd.get('photo_urls_text').split(/\s+/).filter(Boolean);
+      fd.delete('photo_urls_text');
+      if (links.some((u) => !/^https:\/\//i.test(u))) { err.textContent = 'Photo links must start with https://'; return; }
+      links.forEach((u) => fd.append('photo_urls[]', u));
 
       btn.disabled = true;
       try {
@@ -323,10 +353,11 @@
       <div class="my-item">
         <div>
           <h3>${esc(r.reason_label)}</h3>
-          <div class="facts"><span>${esc(r.listing.name)}</span><span>Owner: ${esc(r.owner)}</span><span>Reported by ${esc(r.reporter)}</span><span>${esc(r.created_at)}</span></div>
+          <div class="facts"><span>${esc(r.listing.name)}</span>${r.listing.claimed ? `<span>Owner: ${esc(r.owner)}</span>` : '<span>Unclaimed place</span>'}${r.listing_open_scams ? `<span class="stale-txt">${r.listing_open_scams} scam flag(s) from different people</span>` : ''}<span>Reported by ${esc(r.reporter)}</span><span>${esc(r.created_at)}</span></div>
           ${r.message ? `<p style="margin:6px 0 0;max-width:60ch">${esc(r.message)}</p>` : ''}
         </div>
         <div class="my-actions">
+          ${r.reason === 'claim' ? `<button class="btn btn-sm" data-claim="${r.id}">Give listing to reporter</button>` : ''}
           <button class="btn btn-sm" data-rep="${r.id}" data-st="resolved">Resolved</button>
           <button class="btn btn-ghost btn-sm" data-rep="${r.id}" data-st="dismissed">Dismiss</button>
           <button class="btn btn-danger btn-sm" data-rep="${r.id}" data-hide="${r.listing.id}">Hide listing</button>
@@ -334,6 +365,13 @@
       </div>`).join('')}</div>`;
 
     body.onclick = async (e) => {
+      const c = e.target.closest('[data-claim]');
+      if (c) {
+        if (!confirm('Verify ownership first (call or message them). Transfer this listing to the reporter?')) return;
+        try { await App.api(`/admin/reports/${c.dataset.claim}/approve-claim`, { method: 'POST' }); App.toast('Listing transferred.'); renderReports(); }
+        catch (ex) { App.toast(ex.message); }
+        return;
+      }
       const b = e.target.closest('[data-rep]');
       if (!b) return;
       try {
@@ -344,6 +382,106 @@
         await App.api(`/admin/reports/${b.dataset.rep}`, { method: 'PATCH', body: { status: b.dataset.hide ? 'resolved' : b.dataset.st } });
         App.toast('Report updated.');
         renderReports();
+      } catch (ex) { App.toast(ex.message); }
+    };
+  }
+
+  /* ---------- admin: overview + activity log ---------- */
+  async function renderOverview() {
+    const body = document.getElementById('tabBody');
+    body.innerHTML = '<p class="muted">Loading…</p>';
+    const [o, a] = await Promise.all([App.api('/admin/overview'), App.api('/admin/activity')]);
+    const n = o.needs_attention, d = o.directory, w = o.activity;
+
+    const stat = (label, value, go, warn) => `<button class="stat${warn && value ? ' warn' : ''}" ${go ? `data-go="${go}"` : 'disabled'}><strong>${value}</strong><span>${label}</span></button>`;
+
+    body.innerHTML = `
+      <h2 class="sec-h">Needs attention</h2>
+      <div class="stats">
+        ${stat('Listings to review', n.pending_listings, 'queue', true)}
+        ${stat('Open reports', n.open_reports, 'reports', true)}
+        ${stat('Ownership claims', n.open_claims, 'reports', true)}
+        ${stat('Suggestions to review', n.pending_suggestions, 'suggestions', true)}
+      </div>
+      <h2 class="sec-h">Directory</h2>
+      <div class="stats">
+        ${stat('Live places', d.live_places)}${stat('Run by owners', d.owner_run, 'places')}${stat('Not yet claimed', d.unclaimed)}
+        ${stat('Verified owners', d.verified_owners, 'places')}${stat('With a price', d.with_price)}${stat('Prices out of date', d.stale_prices, null, true)}
+      </div>
+      <h2 class="sec-h">Last 7 days</h2>
+      <div class="stats">${stat('Inquiries sent', w.inquiries_7d)}${stat('New accounts', w.new_users_7d)}</div>
+      <h2 class="sec-h">Recent admin activity</h2>
+      <div class="panelbox">${a.data.length ? a.data.map((r) => `<div class="my-item"><div><strong>${esc(r.who)}</strong> ${esc(r.summary)}</div><span class="muted">${esc(r.when)}</span></div>`).join('') : '<p class="muted">No admin actions yet.</p>'}</div>`;
+
+    body.onclick = (e) => {
+      const g = e.target.closest('[data-go]');
+      if (g) { tab = g.dataset.go; render(); }
+    };
+  }
+
+  /* ---------- admin: community suggestions ---------- */
+  async function renderSuggestions() {
+    const body = document.getElementById('tabBody');
+    body.innerHTML = '<p class="muted">Loading…</p>';
+    const { data } = await App.api('/admin/suggestions');
+
+    if (!data.length) { body.innerHTML = '<div class="panelbox"><p class="muted">No suggestions waiting. Prices and photos that students suggest for unclaimed places show up here.</p></div>'; return; }
+
+    const show = (s) => [
+      s.price_min != null ? `Price ${App.peso(s.price_min)}${s.price_max ? '–' + App.peso(s.price_max) : ''}` : null,
+      s.rooms_available != null ? `${s.rooms_available} room(s) open` : null,
+      s.contact_phone ? `Phone ${esc(s.contact_phone)}` : null,
+    ].filter(Boolean).join(' · ') || 'No price or room details';
+
+    body.innerHTML = `<div class="panelbox">${data.map((s) => `
+      <div class="my-item">
+        <div>
+          <h3>${esc(s.listing.name)}</h3>
+          <div class="facts"><span>${show(s.suggested)}</span><span>by ${esc(s.by)}</span><span>${esc(s.created_at)}</span></div>
+          ${s.suggested.photo_url ? `<p class="facts"><img src="${esc(s.suggested.photo_url)}" alt="Suggested photo" referrerpolicy="no-referrer" style="max-height:90px;border-radius:6px"> <a href="${esc(s.suggested.photo_url)}" target="_blank" rel="noopener noreferrer">Open photo</a>${s.suggested.photo_credit ? `<span>Credit: ${esc(s.suggested.photo_credit)}</span>` : ''}</p>` : ''}
+          ${s.suggested.note ? `<p style="margin:6px 0 0;max-width:60ch">${esc(s.suggested.note)}</p>` : ''}
+        </div>
+        <div class="my-actions">
+          <button class="btn btn-sm" data-sg="${s.id}" data-act="approve">Approve</button>
+          <button class="btn btn-ghost btn-sm" data-sg="${s.id}" data-act="reject">Reject</button>
+        </div>
+      </div>`).join('')}</div>`;
+
+    body.onclick = async (e) => {
+      const b = e.target.closest('[data-sg]');
+      if (!b) return;
+      try {
+        await App.api(`/admin/suggestions/${b.dataset.sg}/${b.dataset.act}`, { method: 'POST' });
+        App.toast(b.dataset.act === 'approve' ? 'Applied to the listing.' : 'Rejected.');
+        renderSuggestions();
+      } catch (ex) { App.toast(ex.message); }
+    };
+  }
+
+  /* ---------- admin: verify owners ---------- */
+  async function renderPlaces() {
+    const body = document.getElementById('tabBody');
+    body.innerHTML = '<p class="muted">Loading…</p>';
+    const { data } = await App.api('/admin/listings?status=approved');
+    const owned = data.filter((l) => l.claimed);
+
+    if (!owned.length) { body.innerHTML = '<div class="panelbox"><p class="muted">No owner-run places yet.</p></div>'; return; }
+
+    body.innerHTML = `<div class="panelbox"><p class="hint" style="margin-bottom:8px">Mark a place verified after you have confirmed by phone that the owner really runs it. Students see a "Verified owner" badge.</p>${owned.map((l) => `
+      <div class="my-item">
+        <div>
+          <h3>${esc(l.name)} ${l.verified ? '<span class="badge approved">Verified owner</span>' : ''}</h3>
+          <div class="facts"><span>Owner: ${esc(l.owner?.name)} (${esc(l.owner?.email)})</span>${l.contact_phone ? `<span>${esc(l.contact_phone)}</span>` : ''}${l.open_reports ? `<span class="stale-txt">${l.open_reports} open report(s)</span>` : ''}</div>
+        </div>
+        <div class="my-actions"><button class="btn ${l.verified ? 'btn-ghost' : ''} btn-sm" data-vf="${l.id}" data-v="${l.verified ? 0 : 1}">${l.verified ? 'Remove badge' : 'Mark verified'}</button></div>
+      </div>`).join('')}</div>`;
+
+    body.onclick = async (e) => {
+      const b = e.target.closest('[data-vf]');
+      if (!b) return;
+      try {
+        await App.api(`/admin/listings/${b.dataset.vf}/verify`, { method: 'PATCH', body: { verified: b.dataset.v === '1' } });
+        renderPlaces();
       } catch (ex) { App.toast(ex.message); }
     };
   }
@@ -360,7 +498,8 @@
       <div class="my-item">
         <div>
           <h3>${esc(l.name)}</h3>
-          <div class="facts"><span>${esc(l.type_label)}</span><span>${App.peso(l.price_min)}</span><span>${esc(l.address)}</span><span>Owner: ${esc(l.owner?.name)} (${esc(l.owner?.email)})</span></div>
+          <div class="facts"><span>${esc(l.type_label)}</span><span>${l.price_min == null ? 'No price' : App.peso(l.price_min)}</span><span>${esc(l.address)}</span><span>Owner: ${esc(l.owner?.name)} (${esc(l.owner?.email)})</span>${l.open_reports ? `<span class="stale-txt">${l.open_reports} open report(s) — check these before approving</span>` : ''}</div>
+          ${l.photos?.length ? `<p class="facts">${l.photos.map((p) => `<img src="${esc(p.url)}" alt="Submitted photo" referrerpolicy="no-referrer" style="height:64px;border-radius:6px">`).join('')}</p>` : ''}
           <p class="facts"><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=18/${l.lat}/${l.lng}">Check the pin on OpenStreetMap</a></p>
         </div>
         <div class="my-actions">
@@ -380,6 +519,6 @@
     };
   }
 
-  App.onAuth(() => { tab = 'mine'; editing = null; render().catch((ex) => App.toast(ex.message)); });
+  App.onAuth((u) => { tab = u?.role === 'admin' ? 'overview' : 'mine'; editing = null; render().catch((ex) => App.toast(ex.message)); });
   App.loadUser();
 })();

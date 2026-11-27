@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Dorm Finder interface preview</title>
+  <desc id="desc">A visual overview of the Dorm Finder map search and owner workflow.</desc>
+  <rect width="1200" height="675" fill="#f5f6f2"/>
+  <rect width="1200" height="70" fill="#0a4242"/>
+  <text x="56" y="44" fill="#ffffff" font-family="Georgia, serif" font-size="28" font-weight="700">Dorm/BH Finder <tspan fill="#f4b000">Davao</tspan></text>
+  <text x="844" y="43" fill="#e3efec" font-family="Arial, sans-serif" font-size="17">Find a place</text>
+  <text x="970" y="43" fill="#e3efec" font-family="Arial, sans-serif" font-size="17">For owners</text>
+  <rect x="36" y="102" width="420" height="535" rx="8" fill="#ffffff" stroke="#d3dbd3"/>
+  <text x="64" y="145" fill="#16241f" font-family="Georgia, serif" font-size="30" font-weight="700">Find a place</text>
+  <rect x="64" y="169" width="364" height="44" rx="6" fill="#f5f6f2" stroke="#d3dbd3"/>
+  <text x="80" y="197" fill="#5c6b64" font-family="Arial, sans-serif" font-size="16">Search name, street, or barangay</text>
+  <rect x="64" y="232" width="172" height="40" rx="6" fill="#ffffff" stroke="#d3dbd3"/>
+  <text x="78" y="257" fill="#16241f" font-family="Arial, sans-serif" font-size="14">Near a school</text>
+  <rect x="252" y="232" width="176" height="40" rx="6" fill="#ffffff" stroke="#d3dbd3"/>
+  <text x="266" y="257" fill="#16241f" font-family="Arial, sans-serif" font-size="14">Within 3 km</text>
+  <rect x="64" y="290" width="172" height="34" rx="17" fill="#0f5c5c"/>
+  <text x="84" y="312" fill="#ffffff" font-family="Arial, sans-serif" font-size="14" font-weight="700">Rooms available now</text>
+  <text x="64" y="364" fill="#16241f" font-family="Georgia, serif" font-size="24" font-weight="700">Places near you</text>
+  <line x1="64" y1="382" x2="428" y2="382" stroke="#d3dbd3"/>
+  <rect x="64" y="402" width="98" height="86" rx="6" fill="#e8ede7"/>
+  <text x="104" y="454" fill="#0f5c5c" font-family="Georgia, serif" font-size="32" font-weight="700">D</text>
+  <text x="180" y="425" fill="#16241f" font-family="Georgia, serif" font-size="19" font-weight="700">Dormitory listing</text>
+  <text x="180" y="452" fill="#16241f" font-family="Arial, sans-serif" font-size="16" font-weight="700">Verified owner</text>
+  <text x="180" y="477" fill="#5c6b64" font-family="Arial, sans-serif" font-size="14">Price · rooms · amenities</text>
+  <line x1="64" y1="512" x2="428" y2="512" stroke="#d3dbd3"/>
+  <text x="64" y="550" fill="#5c6b64" font-family="Arial, sans-serif" font-size="14">Compare places, estimate commute, ask an owner.</text>
+  <rect x="484" y="102" width="680" height="535" rx="8" fill="#e8ede7"/>
+  <path d="M520 166 C650 115 745 186 825 148 S1036 120 1130 190" fill="none" stroke="#c6d5c9" stroke-width="18"/>
+  <path d="M505 424 C618 350 755 469 865 376 S1035 364 1150 284" fill="none" stroke="#c6d5c9" stroke-width="14"/>
+  <path d="M602 112 L634 626 M773 106 L750 632 M982 105 L1018 632" stroke="#d3dbd3" stroke-width="3"/>
+  <circle cx="697" cy="276" r="24" fill="#f4b000" stroke="#ffffff" stroke-width="4"/>
+  <text x="684" y="283" fill="#16241f" font-family="Arial, sans-serif" font-size="13" font-weight="700">₱</text>
+  <circle cx="892" cy="235" r="24" fill="#0f5c5c" stroke="#ffffff" stroke-width="4"/>
+  <text x="879" y="242" fill="#ffffff" font-family="Arial, sans-serif" font-size="13" font-weight="700">₱</text>
+  <circle cx="960" cy="466" r="24" fill="#f4b000" stroke="#ffffff" stroke-width="4"/>
+  <text x="947" y="473" fill="#16241f" font-family="Arial, sans-serif" font-size="13" font-weight="700">₱</text>
+  <rect x="532" y="538" width="328" height="56" rx="8" fill="#ffffff" stroke="#d3dbd3"/>
+  <text x="554" y="572" fill="#16241f" font-family="Arial, sans-serif" font-size="16">Search this map area</text>
+  <text x="916" y="593" fill="#5c6b64" font-family="Arial, sans-serif" font-size="14">Interface preview</text>
+</svg>
