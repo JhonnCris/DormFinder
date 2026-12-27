@@ -29,6 +29,7 @@ class ListingController extends Controller
             'amenities.*' => 'string|max:50',
             'available' => 'nullable|boolean',
             'priced'    => 'nullable|boolean',
+            'with_photos' => 'nullable|boolean',
             'saved'     => 'nullable|boolean',
             'page'      => 'sometimes|integer|min:1|max:1000000',
             'ids'       => 'nullable|array|max:50',

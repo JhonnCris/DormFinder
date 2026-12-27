@@ -13,6 +13,27 @@ use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
 
+it('filters by photo availability without mixing source previews with owner uploads', function () {
+    $osm = ['source' => 'osm', 'status' => 'approved'];
+    $hub = Listing::factory()->create($osm + ['osm_id' => 'way/477315497', 'name' => 'Davao Hub Dormitel']);
+    Listing::factory()->create($osm + ['osm_id' => 'node/477315497', 'name' => $hub->name]);
+    Listing::factory()->create(['source' => 'osm', 'status' => 'pending', 'osm_id' => 'node/3339875262']);
+    $owner = Listing::factory()->create(['status' => 'approved']);
+    $owner->photos()->create(['url' => 'https://example.org/owner.jpg', 'sort' => 1]);
+
+    $this->getJson('/api/listings?with_photos=1')->assertOk()->assertJsonPath('meta.total', 2)
+        ->assertJsonPath('data.0.photos.0.url', 'https://example.org/owner.jpg')
+        ->assertJsonPath('data.1.id', $hub->id)->assertJsonPath('data.1.photos', [])
+        ->assertJsonPath('data.1.photo_previews.0.source', 'https://davaohubbnb.com/');
+    $this->getJson('/api/listings?with_photos=1&q=Davao+Hub')->assertJsonPath('meta.total', 1);
+    $this->getJson('/api/listings?with_photos=invalid')->assertUnprocessable();
+    $this->getJson('/api/listings/'.$hub->id)->assertJsonPath('data.photo_previews.0.source', 'https://davaohubbnb.com/');
+
+    $hub->forceFill(['source' => 'owner'])->save();
+    $this->getJson('/api/listings/'.$hub->id)->assertJsonPath('data.photo_previews', []);
+    $this->getJson('/api/listings?with_photos=1')->assertJsonPath('meta.total', 1);
+});
+
 it('keeps saved map results private, filtered and paginated before returning them', function () {
     $anna = User::factory()->create();
     $ben = User::factory()->create();

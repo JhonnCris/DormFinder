@@ -69,6 +69,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gulf);outline:none;bo
 .search-tools,.filter-links,.preview-nav,.map-tools,.results-head{display:flex;align-items:center;gap:8px}
 .search-tools .search{flex:1}
 .filter-links,.results-head{justify-content:space-between}
+.filter-links{flex-wrap:wrap}
 .filter-links .link{font-size:14px;min-height:36px}
 #moreFilters{display:grid;gap:12px}
 #loadMore{display:block;margin:0 auto 16px}
@@ -152,7 +153,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gulf);outline:none;bo
 .preview-photo{margin:16px 0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;color:var(--gulf);background:var(--mist);border-radius:8px;min-height:72px;overflow:hidden}
 .preview-photo img{width:100%;height:clamp(144px,26dvh,256px);object-fit:contain}
 .preview-photo:not(:has(img)){min-height:0;background:transparent;justify-content:flex-start;color:var(--muted);font-size:14px}
-.preview-photo figcaption{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;font-size:14px}
+.preview-photo figcaption{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;font-size:14px;padding:0 8px 8px}
+.preview-photo figcaption a{flex-basis:100%;text-align:center}
+.preview-photo #suggestPhoto{min-height:40px}
 .preview-photo figcaption button{min-height:44px}
 .preview-photo figcaption:empty{display:none}
 #preview .campus{padding:12px 0;border-bottom:1px solid var(--line);color:var(--gulf)}
@@ -245,7 +248,7 @@ gmp-place-autocomplete{width:100%;margin-top:4px}
 .thumb{overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .gallery figure{margin:0;flex:0 0 auto;max-width:92%;scroll-snap-align:start}
-.gallery figure img{max-width:100%}
+.gallery figure img{max-width:100%;object-fit:contain}
 .gallery figcaption{font-size:12px;color:var(--muted);margin-top:2px}
 .credit{margin:0;padding:0 16px 24px;font-size:12px;color:var(--muted)}
 a[aria-current=page]{color:#fff!important;text-decoration:underline}
@@ -283,6 +286,10 @@ a[aria-current=page]{color:#fff!important;text-decoration:underline}
   .preview-nav{gap:4px;font-size:13px;margin-bottom:12px}
   .preview-nav .btn{padding:4px 8px;font-size:13px}
   #preview{padding-inline:12px}
+  .preview-photo:has([data-photo]) img{height:clamp(132px,21dvh,188px)}
+  .preview-photo figcaption{row-gap:2px}
+  .filter-links{gap:0 8px}
+  .filter-links .link,.filter-links label.check{font-size:13px}
   .page-finder .topbar{align-items:center}
   .page-finder .brand{min-width:110px}
   .page-finder #authSlot{max-width:100%;overflow-wrap:anywhere}

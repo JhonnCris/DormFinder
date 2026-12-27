@@ -47,6 +47,7 @@ class ListingResource extends JsonResource
             'rating'          => isset($this->reviews_avg_rating) ? round((float) $this->reviews_avg_rating, 1) : null,
             'reviews_count'   => (int) ($this->reviews_count ?? 0),
             'distance_km'     => isset($this->distance_km) ? round((float) $this->distance_km, 2) : null,
+            'photo_previews'  => $claimed ? [] : (config('place_previews')[$this->osm_id] ?? []),
             'photos'          => $this->whenLoaded('photos', fn () => $this->photos->map(fn ($p) => [
                 'id'  => $p->id,
                 'url' => $p->publicUrl(),

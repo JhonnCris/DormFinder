@@ -43,6 +43,7 @@
             </div>
             <div class="filter-links">
                 <button type="button" class="link" id="nearMe">Use my location</button>
+                <label class="check"><input id="withPhotos" type="checkbox"> With photos</label>
                 <button type="button" class="link" id="resetFilters">Clear filters</button>
             </div>
             <p id="nearChip" class="chip-note" hidden></p>

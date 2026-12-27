@@ -99,6 +99,7 @@
     f.amenities.forEach((a) => p.append('amenities[]', a));
     if (f.available) p.set('available', 1);
     if (f.priced) p.set('priced', 1);
+    if (f.withPhotos) p.set('with_photos', 1);
     f.ids.forEach((id) => p.append('ids[]', id));
     if (f.near) {
       p.set('lat', f.near.lat);
@@ -167,24 +168,37 @@
   /* ---------- list ---------- */
   function renderList(items) {
     if (!items.length) {
-      $('#list').innerHTML = `<p class="empty">${state.savedOnly ? 'No saved places match these filters.' : 'Try a wider radius, a higher max price, or fewer amenities.'}<br><button type="button" class="link" id="emptyReset">Reset all filters</button></p>`;
+      const hint = state.f.withPhotos ? 'No matching places have photos. Turn off “With photos” to see other places.'
+        : state.savedOnly ? 'No saved places match these filters.' : 'Try a wider radius, a higher max price, or fewer amenities.';
+      $('#list').innerHTML = `<p class="empty">${hint}<br><button type="button" class="link" id="emptyReset">Reset all filters</button></p>`;
       $('#emptyReset').onclick = resetFilters;
       return;
     }
     $('#list').innerHTML = items.map(cardHtml).join('');
     $('#list').querySelectorAll('.card').forEach((el) => {
       const id = +el.dataset.id;
-      el.onclick = (e) => { if (!e.target.closest('.cmp')) previewPlace(id); };
+      el.onclick = (e) => { if (!e.target.closest('.cmp, a')) previewPlace(id); };
       el.onmouseenter = () => pinElement(id)?.classList.add('active');
       el.onmouseleave = () => pinElement(id)?.classList.remove('active');
     });
   }
 
+  function listingPhotos(l) {
+    return [...l.photos, ...(l.photo_previews || [])].filter(p => p.url)
+      .map((p, i) => ({ ...p, alt: p.alt || `${l.name}, photo ${i + 1}` }));
+  }
+
+  function photoCredit(photo) {
+    return photo.source
+      ? `<a href="${esc(photo.source)}" target="_blank" rel="noopener noreferrer">Photo from ${esc(photo.credit)}</a>`
+      : esc(photo.credit);
+  }
+
   function cardHtml(l) {
-    const photo = l.photos?.[0]?.url;
+    const photo = listingPhotos(l)[0];
     const initial = esc(l.name.charAt(0).toUpperCase());
     const thumb = photo
-      ? `<div class="thumb" data-initial="${initial}"><img src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`
+      ? `<div class="thumb" data-initial="${initial}"><img src="${esc(photo.url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`
       : `<div class="thumb" aria-hidden="true">${initial}</div>`;
     const price = priceText(l);
     const rating = l.rating ? `<span class="stars">★</span> ${l.rating} (${l.reviews_count})` : 'No reviews yet';
@@ -194,6 +208,7 @@
         <div>
           <h2><button class="place-title">${esc(l.name)}</button>${state.favs.has(l.id) ? ' <small>Saved</small>' : ''}</h2>
           <div class="facts">${esc(l.address)}</div>
+          ${photo?.source ? `<small>${photoCredit(photo)}</small>` : ''}
           <p class="price">${price}${l.price_min != null ? ' <small>per month</small>' : ''}</p>
           <div class="facts">
             <span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
@@ -228,7 +243,11 @@
     if (img.tagName !== 'IMG' || !img.closest('.thumb, .gallery')) return;
     const thumb = img.closest('.thumb');
     if (thumb) { thumb.textContent = thumb.dataset.initial || ''; thumb.setAttribute('aria-hidden', 'true'); }
-    else img.closest('figure')?.remove();
+    else {
+      const gallery = img.closest('.gallery');
+      img.closest('figure')?.remove();
+      if (!gallery.querySelector('figure')) gallery.textContent = 'Photos unavailable.';
+    }
   }, true);
 
   /* ---------- map pins ---------- */
@@ -238,11 +257,13 @@
     clusterer.clearLayers();
     pins.clear();
     const markers = items.map((l) => {
+      const hasPhoto = l.photos.length || l.photo_previews?.length;
+      const icon = hasPhoto ? cameraIcon : pinIcon;
       const m = L.marker([l.lat, l.lng], {
         title: l.name, keyboard: false,
         icon: L.divIcon({
           className: 'leaflet-pin-wrap',
-          html: `<button class="pin${l.rooms_available === 0 ? ' full' : ''}${l.price_min == null ? ' unpriced' : ''}" aria-label="Preview ${esc(l.name)}">${l.price_min == null ? pinIcon : pinLabel(l.price_min)}</button>`,
+          html: `<button class="pin${l.rooms_available === 0 ? ' full' : ''}${l.price_min == null ? ' unpriced' : ''}" aria-label="Preview ${esc(l.name)}${hasPhoto ? ' with photos' : ''}">${l.price_min == null ? icon : pinLabel(l.price_min)}</button>`,
           iconSize: [36, 36],
         }),
       });
@@ -281,6 +302,8 @@
   }
 
   const pinIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+  const cameraIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>';
 
   function showPanel(show) {
     $('#placesPanel').hidden = !show;
@@ -345,7 +368,7 @@
     const l = items[index];
     const campus = C.schools[$('#school').value] || nearestSchool(l);
     const coords = encodeURIComponent(`${l.lat},${l.lng}`);
-    const photos = l.photos.filter(p => p.url);
+    const photos = listingPhotos(l);
     panel.innerHTML = `
       <div class="preview-nav">
         <button class="link" id="backToList">All results</button>
@@ -355,6 +378,7 @@
       </div>
       <h2>${esc(l.name)}</h2>
       <p class="muted">${esc(l.address)}</p>
+      <figure class="preview-photo"></figure>
       <div class="tags"><span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
         ${l.verified ? '<span class="badge approved">Verified owner</span>' : ''}
         ${l.claimed ? roomsBadge(l, ' open') : '<span class="badge unclaimed">Not yet claimed</span>'}
@@ -364,7 +388,6 @@
         <button class="btn" id="fullDetails">View full details</button>
         <a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${coords}">Directions</a>
       </div>
-      <figure class="preview-photo"></figure>
       ${campus ? `<p class="campus">${esc(campus.name)}<br>Estimated walk of ${trip(l, campus).walk} minutes</p>` : ''}
       <a class="link" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coords}" target="_blank" rel="noopener noreferrer">Explore nearby Street View</a>
       <p class="hint">Google Maps may show a nearby street. Coverage varies.</p>
@@ -378,12 +401,22 @@
     const figure = $('.preview-photo', panel);
     function showPhoto(n) {
       if (!photos.length) {
-        figure.innerHTML = pinIcon + '<span>No listing photos available</span>';
+        $('.d-actions', panel).after(figure);
+        figure.innerHTML = pinIcon + '<span>No listing photos available</span>' +
+          (l.claimed ? '' : '<button class="link" id="suggestPhoto">Suggest a photo</button>');
+        const suggest = $('#suggestPhoto', figure);
+        if (suggest) suggest.onclick = async () => {
+          await openDetail(id);
+          const section = $('#suggestSec');
+          if (!section || currentId !== id) return;
+          section.open = true;
+          $('input[name=photo_url]', section).focus();
+        };
         return;
       }
       const photo = photos[n];
-      figure.innerHTML = `<img alt="${esc(l.name)}, photo ${n + 1}" referrerpolicy="no-referrer">
-        <figcaption>${esc(photo.credit)}${photos.length > 1 ? `
+      figure.innerHTML = `<img alt="${esc(photo.alt)}" referrerpolicy="no-referrer">
+        <figcaption>${photoCredit(photo)}${photos.length > 1 ? `
           <button class="link" data-photo="-1">Previous photo</button> ${n + 1}/${photos.length}
           <button class="link" data-photo="1">Next photo</button>` : ''}</figcaption>`;
       const img = $('img', figure);
@@ -444,6 +477,8 @@
     if (!Object.hasOwn(C.types, f.type)) f.type = '';
     f.available = p.get('available') === '1';
     f.priced = p.get('priced') === '1';
+    f.withPhotos = p.get('with_photos') === '1';
+    $('#withPhotos').checked = f.withPhotos;
 
     $('#q').value = f.q;
     $('#minPrice').value = f.min_price;
@@ -472,6 +507,7 @@
     if (f.ids.length) p.set('ids', f.ids.join(','));
     if (f.available) p.set('available', '1');
     if (f.priced) p.set('priced', '1');
+    if (f.withPhotos) p.set('with_photos', '1');
     const next = p.toString();
     history.replaceState(null, '', location.pathname + (next ? `?${next}` : '') + location.hash);
   }
@@ -503,6 +539,7 @@
     state.f = { ...state.f, q: '', type: '', gender: '', min_price: '', max_price: '', amenities: [], ids: [], available: false, priced: false, bbox: null };
     $('#idsChip').hidden = true;
     state.savedOnly = false;
+    state.f.withPhotos = $('#withPhotos').checked = false;
     ['#q', '#minPrice', '#maxPrice', '#gender'].forEach((s) => ($(s).value = ''));
     ['#available', '#priced', '#savedOnly'].forEach((s) => ($(s).checked = false));
     $('#amenList').querySelectorAll('input').forEach((i) => (i.checked = false));
@@ -556,6 +593,7 @@
     $('#sort').onchange = (e) => { state.f.sort = e.target.value; refresh(false); };
     $('#available').onchange = (e) => { state.f.available = e.target.checked; refresh(); };
     $('#priced').onchange = (e) => { state.f.priced = e.target.checked; refresh(); };
+    $('#withPhotos').onchange = (e) => { state.f.withPhotos = e.target.checked; refresh(); };
     $('#clearArea').onclick = () => refresh(true);
     $('#clearIds').onclick = () => { state.f.ids = []; $('#idsChip').hidden = true; history.replaceState(null, '', location.pathname); refresh(true); };
 
@@ -873,8 +911,9 @@
 
   function detailHtml(l) {
     const price = priceText(l);
-    const gallery = l.photos.length
-      ? l.photos.map((p) => `<figure><img src="${esc(p.url)}" alt="Photo of ${esc(l.name)}" loading="lazy" referrerpolicy="no-referrer">${p.credit ? `<figcaption>${esc(p.credit)}</figcaption>` : ''}</figure>`).join('')
+    const photos = listingPhotos(l);
+    const gallery = photos.length
+      ? photos.map(p => `<figure><img src="${esc(p.url)}" alt="${esc(p.alt)}" loading="lazy" referrerpolicy="no-referrer">${p.credit ? `<figcaption>${photoCredit(p)}</figcaption>` : ''}</figure>`).join('')
       : `<div class="ph">No photos yet</div>`;
     // No fixed origin: Google Maps starts from the viewer's own location.
     const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`;

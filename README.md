@@ -17,6 +17,8 @@ Search near a campus, narrow the results by distance or budget, then choose a pi
 
 These screenshots show the running app with OpenStreetMap listings in Davao. Walking times are estimates. Directions and nearby Street View open in Google Maps where coverage is available.
 
+Select **With photos** and choose a pin to see the gallery. For places without photos, **Suggest a photo** opens the submission form for admin review.
+
 ## Setup
 
 ```bash
@@ -36,6 +38,7 @@ Test accounts (local only, password `password`): `admin@`, `owner@`, `student@do
 - **Prices, rooms, phone numbers** are never invented. Imported places show "Price not listed" and "Not yet claimed" until an owner claims them.
 - **Photos** – owners upload files or paste image links (e.g. from their own Facebook page). Facebook cannot be scraped (login wall, copyright), so
   photos are added with owner permission. Admins can attach one with `php artisan listings:add-photo <id> <https-url> --credit="Photo: Owner"`.
+- **External photo previews** use publisher-hosted share thumbnails with links to the source. [The curated list](config/place_previews.php) matches each unclaimed listing by OpenStreetMap feature ID. These images may change or become unavailable. They are excluded from owner uploads and disappear when a listing is claimed.
 
 ## Claim flow
 
