@@ -29,6 +29,8 @@ class ListingController extends Controller
             'amenities.*' => 'string|max:50',
             'available' => 'nullable|boolean',
             'priced'    => 'nullable|boolean',
+            'saved'     => 'nullable|boolean',
+            'page'      => 'sometimes|integer|min:1|max:1000000',
             'ids'       => 'nullable|array|max:50',
             'ids.*'     => 'integer',
             'lat'       => 'nullable|numeric|between:-90,90|required_with:lng',
@@ -40,6 +42,13 @@ class ListingController extends Controller
             'per_page'  => 'nullable|integer|min:1|max:200',
         ]);
 
+        if ($request->boolean('saved')) {
+            $user = $request->user('sanctum');
+            abort_unless($user, 401, 'Log in to see saved places.');
+
+            return response()->json($this->search($f, $user->id))->header('Cache-Control', 'private, no-store');
+        }
+
         // Public searches are identical for everyone, so keep each answer for a minute.
         // Saving a listing, photo or review bumps the cache version (see Listing::flushCache).
         $version = Cache::get('listings:version', 1);
@@ -48,12 +57,15 @@ class ListingController extends Controller
         return response()->json(Cache::remember($key, 60, fn () => $this->search($f)));
     }
 
-    private function search(array $f): array
+    private function search(array $f, ?int $savedBy = null): array
     {
         $hasPoint = isset($f['lat'], $f['lng']);
         $sort = $f['sort'] ?? 'newest';
 
         $query = Listing::query()->approved();
+        if ($savedBy !== null) {
+            $query->whereHas('favoritedBy', fn ($users) => $users->whereKey($savedBy));
+        }
 
         if ($hasPoint) {
             $query->near((float) $f['lat'], (float) $f['lng'], (float) ($f['radius'] ?? 5));
@@ -69,11 +81,11 @@ class ListingController extends Controller
             $sort === 'price_asc'            => $query->orderByRaw('price_min is null')->orderBy('price_min'),
             $sort === 'price_desc'           => $query->orderByRaw('price_min is null')->orderByDesc('price_min'),
             $sort === 'rating'               => $query->orderByDesc('reviews_avg_rating'),
-            default                          => $query->orderByRaw("listings.source = 'owner' desc")->orderByDesc('listings.id'),
+            default                          => $query->orderByRaw("listings.source = 'owner' desc"),
         };
 
         return ListingResource::collection(
-            $query->paginate($f['per_page'] ?? 20)->withQueryString()
+            $query->orderByDesc('listings.id')->paginate($f['per_page'] ?? 20)->withQueryString()
         )->response()->getData(true);
     }
 

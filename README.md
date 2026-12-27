@@ -4,9 +4,18 @@ Map-based finder for dorms, boarding houses and bedspaces near Davao campuses (L
 
 ## Interface preview
 
-![Dorm Finder map-first search interface](docs/system-preview.svg)
+Search near a campus, narrow the results by distance or budget, then choose a pin to preview a place without leaving the map.
 
-Students search by campus, budget, availability, and amenities, then compare places and contact owners. Owners manage listings and inquiries through the same application. This illustration is a repository preview; run the project locally for live data and interactions.
+![Desktop search showing places within 3 km of Ateneo de Davao University](docs/finder-map.jpg)
+
+<details>
+<summary>See the mobile place preview</summary>
+
+<img src="docs/finder-mobile.jpg" width="390" alt="DMEMS Dormitory selected on the map with directions and an estimated walk to campus">
+
+</details>
+
+These screenshots show the running app with OpenStreetMap listings in Davao. Walking times are estimates. Directions and nearby Street View open in Google Maps where coverage is available.
 
 ## Setup
 

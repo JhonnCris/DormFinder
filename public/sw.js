@@ -3,7 +3,7 @@
  * - Searches and place details (GET /api/listings...): network first, last good answer when offline.
  * - Pages: network first, falling back to the last visited copy.
  * Never caches anything for signed-in users' data (favorites, inbox, admin) or non-GET requests. */
-const VERSION = 'dbf-v1';
+const VERSION = 'dbf-v2';
 const STATIC = `${VERSION}-static`;
 const DATA = `${VERSION}-data`;
 const PAGES = `${VERSION}-pages`;
@@ -17,7 +17,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('dbf-') && !k.startsWith(VERSION)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -26,7 +26,7 @@ const networkFirst = async (request, cacheName) => {
   const cache = await caches.open(cacheName);
   try {
     const res = await fetch(request);
-    if (res.ok) cache.put(request, res.clone());
+    if (res.ok && !res.headers.get('Cache-Control')?.includes('no-store')) cache.put(request, res.clone());
     return res;
   } catch {
     const hit = await cache.match(request);
@@ -51,7 +51,8 @@ self.addEventListener('fetch', (event) => {
 
   // Public, non-personal API reads only. Anything with a login token is left alone.
   if (url.pathname.startsWith('/api/')) {
-    const publicRead = /^\/api\/(listings|amenities|schools)/.test(url.pathname) && !request.headers.get('Authorization');
+    const publicRead = /^\/api\/(listings|amenities|schools)(\/|$)/.test(url.pathname)
+      && !url.searchParams.has('saved') && !request.headers.has('Authorization');
     if (publicRead) event.respondWith(networkFirst(request, DATA));
     return;
   }

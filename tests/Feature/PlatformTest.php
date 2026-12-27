@@ -13,6 +13,26 @@ use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
 
+it('keeps saved map results private, filtered and paginated before returning them', function () {
+    $anna = User::factory()->create();
+    $ben = User::factory()->create();
+    $places = Listing::factory()->count(3)->create(['status' => 'approved', 'rooms_available' => 1]);
+    $hidden = Listing::factory()->create(['status' => 'pending', 'rooms_available' => 1]);
+    $full = Listing::factory()->create(['status' => 'approved', 'rooms_available' => 0]);
+    $anna->favorites()->attach([$places[0]->id, $places[1]->id, $hidden->id, $full->id]);
+    $ben->favorites()->attach($places[2]->id);
+    $url = '/api/listings?saved=1&available=1&per_page=1';
+
+    $this->getJson($url)->assertUnauthorized();
+    Sanctum::actingAs($anna);
+    $this->getJson($url)->assertOk()->assertJsonPath('meta.total', 2)
+        ->assertJsonPath('data.0.id', $places[1]->id)->assertHeader('Cache-Control', 'no-store, private');
+    $this->getJson($url.'&page=2')->assertJsonPath('data.0.id', $places[0]->id);
+    $this->getJson($url.'&page=0')->assertUnprocessable();
+    Sanctum::actingAs($ben);
+    $this->getJson($url)->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $places[2]->id);
+});
+
 // ---- reviews ----
 
 it('requires reviewers to confirm they stayed, and marks reviews from people who contacted the place', function () {

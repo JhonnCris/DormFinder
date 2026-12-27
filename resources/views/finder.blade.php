@@ -4,12 +4,31 @@
 
 @section('content')
 <main id="main" class="finder">
-    <section class="panel" aria-label="Search and results">
+    <section class="map-wrap" aria-label="Map">
+        <div class="map-canvas">
+            <div id="map" aria-label="Map of accommodations in Davao"></div>
+            <button type="button" id="areaBtn" class="btn area-btn" hidden>Search this area</button>
+            <div id="mapError" role="status" hidden>Map unavailable. You can still browse places below.
+                <button class="link" id="retryMap" type="button">Retry map</button>
+            </div>
+        </div>
+        <div class="map-tools">
+            <select id="placePicker" aria-label="Preview a place on the map" disabled><option value="">Choose a place</option></select>
+            <button class="btn btn-ghost" id="recenter" type="button">Recenter</button>
+            <button class="btn btn-ghost" id="togglePanel" aria-expanded="true" aria-controls="placesPanel" type="button">Hide list</button>
+        </div>
+    </section>
+    <section class="panel" id="placesPanel" aria-label="Places">
+      <div id="preview" tabindex="-1" aria-label="Place preview" role="region" hidden></div>
+      <div id="results">
         <div class="filters">
+            <div class="search-tools">
             <label class="search">
                 <span class="sr">Search by name, street, or barangay</span>
-                <input id="q" type="search" placeholder="Search name, street, or barangay">
+                <input id="q" maxlength="100" type="search" placeholder="Name, street, or barangay">
             </label>
+            <button type="button" class="btn" id="toggleFilters" aria-expanded="false" aria-controls="moreFilters">Filters</button>
+            </div>
 
             <div class="row2">
                 <label>Near a school
@@ -22,9 +41,13 @@
                     </select>
                 </label>
             </div>
-            <button type="button" class="btn btn-ghost" id="nearMe">Use my location</button>
+            <div class="filter-links">
+                <button type="button" class="link" id="nearMe">Use my location</button>
+                <button type="button" class="link" id="resetFilters">Clear filters</button>
+            </div>
             <p id="nearChip" class="chip-note" hidden></p>
 
+            <div id="moreFilters" hidden>
             <div class="seg" id="typeSeg" role="group" aria-label="Type of place">
                 <button type="button" data-type="" class="on">All</button>
                 @foreach (\App\Models\Listing::TYPES as $k => $label)
@@ -53,7 +76,12 @@
                 <label class="check"><input id="priced" type="checkbox"> Only places with a listed price</label>
             </div>
             <button type="button" class="link" id="shareSaved" hidden>Copy a link to share my saved places</button>
-            <label>Sort by
+            <button class="btn" id="showResults" type="button">Show results</button>
+            </div>
+        </div>
+        <div class="results-head">
+            <h1 id="count" role="status">Loading places…</h1>
+            <label><span class="sr">Sort by</span>
                 <select id="sort">
                     <option value="newest">Newest</option>
                     <option value="price_asc">Price, low to high</option>
@@ -64,16 +92,12 @@
             </label>
         </div>
 
-        <div class="results-head"><h1 id="count">Loading places…</h1></div>
         <p id="idsChip" class="chip-note" hidden>Showing a shared shortlist. <button type="button" class="link" id="clearIds">Show all places</button></p>
         <p id="areaChip" class="chip-note" hidden>Showing only the map area you searched. <button type="button" class="link" id="clearArea">Show all</button></p>
-        <div id="list" class="list" aria-live="polite"></div>
+        <div id="list" class="list"></div>
+        <button class="btn btn-ghost" id="loadMore" type="button" hidden>Show more places</button>
         <p class="credit">Places marked <strong>Not yet claimed</strong> come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (© OpenStreetMap contributors). Rates and availability are unconfirmed until the owner claims the place.</p>
-    </section>
-
-    <section class="map-wrap" aria-label="Map">
-        <div id="map"></div>
-        <button type="button" id="areaBtn" class="btn area-btn" hidden>Search this area</button>
+      </div>
     </section>
 </main>
 
@@ -90,7 +114,7 @@
     <p style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="compareShare">Copy a link to this comparison</button></p>
 </dialog>
 
-<dialog id="detail" class="dialog dialog-wide">
+<dialog id="detail" class="dialog dialog-wide" aria-label="Place details">
     <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
     <div id="detailBody"></div>
 </dialog>

@@ -96,7 +96,9 @@
       return new Promise((resolve) => {
         App._resolveAuth = resolve;
         App._setMode(mode);
-        document.getElementById('authDialog').showModal();
+        const dialog = document.getElementById('authDialog');
+        dialog.addEventListener('close', () => resolve(null), { once: true });
+        dialog.showModal();
       });
     },
     _setMode(mode) {

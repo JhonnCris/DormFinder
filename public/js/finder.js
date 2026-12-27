@@ -15,17 +15,42 @@
   let map, clusterer, meMarker;
   let loadSeq = 0;
   let currentId = null;
+  let selectedId = null;
+  let listScroll = 0;
+  let page = 1;
   let lastProgrammatic = 0;
   const pins = new Map();
 
   /* ---------- map bootstrap ---------- */
   document.addEventListener('DOMContentLoaded', async () => {
+    initMap();
+    C.schools.forEach((s, i) => $('#school').add(new Option(s.name, i)));
     restoreSearch();
+    if (state.f.ids.length) $('#idsChip').hidden = false;
+    try { await loadMeta(); } catch { $('#amenList').textContent = 'Amenities unavailable. Reload to try again.'; }
+    bind();
+    await App.loadUser();
+    await load({ fit: true });
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    $('#detail').addEventListener('close', onDetailClose);
+  });
+
+  function initMap() {
+    $('#retryMap').onclick = () => location.reload();
+    if (!window.L?.markerClusterGroup) {
+      $('#mapError').hidden = false;
+      $('#togglePanel').disabled = $('#recenter').disabled = true;
+      return;
+    }
     map = L.map($('#map')).setView([C.center.lat, C.center.lng], C.zoom);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    let loaded = false;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors',
-    }).addTo(map);
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    }).on('loading', () => { loaded = false; })
+      .on('tileload', () => { loaded = true; })
+      .on('load', () => { $('#mapError').hidden = loaded; }).addTo(map);
     clusterer = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 42 });
     map.addLayer(clusterer);
 
@@ -34,15 +59,11 @@
     };
     map.on('dragend zoomend', maybeShowArea);
 
-    if (state.f.ids.length) $('#idsChip').hidden = false;
-    try { await loadMeta(); } catch { App.toast('Could not load the amenity list. Search still works.'); }
-    bind();
-    await App.loadUser();
-    await load({ fit: false });
-    openFromHash();
-    window.addEventListener('hashchange', openFromHash);
-    $('#detail').addEventListener('close', onDetailClose);
-  });
+    new ResizeObserver(() => {
+      map.invalidateSize({ animate: false });
+      if (pendingFit && $('#map').clientHeight) recenter();
+    }).observe($('#map'));
+  }
 
   /* ---------- deep link: /#place-12 opens that place ---------- */
   function openFromHash() {
@@ -60,10 +81,6 @@
 
   /* ---------- data ---------- */
   async function loadMeta() {
-    const sel = $('#school');
-    if (sel.options.length === 1) {
-      C.schools.forEach((s, i) => sel.add(new Option(s.name, i)));
-    }
     if (!$('#amenList').children.length) {
       const { data } = await App.api('/amenities');
       $('#amenList').innerHTML = data
@@ -76,7 +93,8 @@
 
   function query() {
     const f = state.f;
-    const p = new URLSearchParams({ per_page: 200, sort: f.sort });
+    const p = new URLSearchParams({ per_page: 100, page, sort: f.sort });
+    if (state.savedOnly) p.set('saved', '1');
     ['q', 'type', 'gender', 'min_price', 'max_price'].forEach((k) => f[k] !== '' && p.set(k, f[k]));
     f.amenities.forEach((a) => p.append('amenities[]', a));
     if (f.available) p.set('available', 1);
@@ -91,48 +109,72 @@
     return p.toString();
   }
 
-  async function load({ fit = false } = {}) {
+  async function load({ fit = false, more = false } = {}) {
     const seq = ++loadSeq;
+    if (!more) page = 1;
+    $('#loadMore').disabled = true;
+    $('#list').setAttribute('aria-busy', 'true');
+    updateFilters();
     $('#count').textContent = 'Searching…';
     try {
       const res = await App.api('/listings?' + query());
       if (seq !== loadSeq) return; // a newer search already started
-      state.listings = res.data;
+      if (!Array.isArray(res.data)) throw new Error('Unexpected search response. Please try again.');
+      state.listings = more ? [...state.listings, ...res.data] : res.data;
       state.total = res.meta?.total ?? res.data.length;
       render(fit);
     } catch (ex) {
+      if (seq !== loadSeq) return;
+      if (more) {
+        page--;
+        App.toast('Could not load more places. Try again.');
+        return render(false);
+      }
+      state.listings = [];
+      state.total = 0;
+      render(false);
       $('#count').textContent = 'Could not load places';
-      $('#list').innerHTML = `<p class="empty">${esc(ex.message)}</p>`;
+      $('#list').innerHTML = `<p class="empty">${esc(ex.message)} <button class="link" id="retrySearch">Try again</button></p>`;
+      $('#retrySearch').onclick = () => load({ fit });
+    } finally {
+      if (seq === loadSeq) {
+        $('#loadMore').disabled = false;
+        $('#list').removeAttribute('aria-busy');
+      }
     }
   }
 
-  const visible = () => (state.savedOnly ? state.listings.filter((l) => state.favs.has(l.id)) : state.listings);
-
   function render(fit) {
-    const items = visible();
+    const items = state.listings;
     const n = items.length;
-    const more = !state.savedOnly && state.total > n ? ` (showing the closest ${n}; narrow your search to see the rest)` : '';
-    $('#count').textContent = n === 0 ? 'No places match' : `${n} place${n === 1 ? '' : 's'} found${more}`;
+    $('#loadMore').hidden = n >= state.total;
+    $('#count').textContent = !n ? 'No places match' : `${n < state.total ? n + ' of ' : ''}${state.total} place${state.total === 1 ? '' : 's'}`;
+    const picker = $('#placePicker');
+    picker.replaceChildren(new Option('Choose a place', ''), ...items.map(l => new Option(l.name, l.id)));
+    picker.disabled = !n;
+    if (selectedId && !items.some(l => l.id === selectedId)) backToList();
+    picker.value = selectedId ?? '';
     renderList(items);
     if (map) {
       renderPins(items);
-      if (fit) fitTo(items);
+      if (fit && !selectedId) fitTo(items);
     }
+    // A filter response can arrive after a pin was opened from the prior results.
+    if (selectedId) renderPreview(selectedId);
     $('#areaBtn').hidden = true;
   }
 
   /* ---------- list ---------- */
   function renderList(items) {
     if (!items.length) {
-      $('#list').innerHTML = `<p class="empty">${state.savedOnly ? 'You have not saved any of these places yet.' : 'Try a wider radius, a higher max price, or fewer amenities.'}<br><button type="button" class="link" id="resetFilters">Reset all filters</button></p>`;
-      $('#resetFilters').onclick = resetFilters;
+      $('#list').innerHTML = `<p class="empty">${state.savedOnly ? 'No saved places match these filters.' : 'Try a wider radius, a higher max price, or fewer amenities.'}<br><button type="button" class="link" id="emptyReset">Reset all filters</button></p>`;
+      $('#emptyReset').onclick = resetFilters;
       return;
     }
     $('#list').innerHTML = items.map(cardHtml).join('');
     $('#list').querySelectorAll('.card').forEach((el) => {
       const id = +el.dataset.id;
-      el.onclick = (e) => { if (!e.target.closest('.cmp')) openDetail(id); };
-      el.onkeydown = (e) => e.target === el && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openDetail(id));
+      el.onclick = (e) => { if (!e.target.closest('.cmp')) previewPlace(id); };
       el.onmouseenter = () => pinElement(id)?.classList.add('active');
       el.onmouseleave = () => pinElement(id)?.classList.remove('active');
     });
@@ -147,23 +189,25 @@
     const price = priceText(l);
     const rating = l.rating ? `<span class="stars">★</span> ${l.rating} (${l.reviews_count})` : 'No reviews yet';
     return `
-      <article class="card" tabindex="0" role="button" data-id="${l.id}" aria-label="${esc(l.name)}">
-        ${thumb}
+      <article class="card" data-id="${l.id}">
+        ${photo ? thumb : ''}
         <div>
-          <h3>${state.favs.has(l.id) ? '<span class="heart" aria-label="Saved">♥</span> ' : ''}${esc(l.name)}</h3>
+          <h2><button class="place-title">${esc(l.name)}</button>${state.favs.has(l.id) ? ' <small>Saved</small>' : ''}</h2>
+          <div class="facts">${esc(l.address)}</div>
           <p class="price">${price}${l.price_min != null ? ' <small>per month</small>' : ''}</p>
           <div class="facts">
             <span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
             ${l.barangay ? `<span>${esc(l.barangay)}</span>` : ''}
             ${l.distance_km != null ? `<span>${l.distance_km} km away</span>` : ''}
           </div>
-          ${l.claimed ? (l.verified ? '<div class="facts"><span class="badge approved">Verified owner</span></div>' : '') : '<div class="facts"><span class="badge unclaimed">Not yet claimed</span></div>'}
-          ${l.price_stale ? '<div class="facts"><span class="badge stale">Price may be outdated</span></div>' : ''}
-          <div class="facts" style="margin-top:4px">
-            <span>${rating}</span>
-            ${roomsBadge(l, ' open')}
+          <div class="facts">
+            ${l.verified ? '<span class="badge approved">Verified owner</span>' : ''}
+            ${!l.claimed ? '<span class="badge unclaimed">Not yet claimed</span>' : ''}
+            ${l.price_stale ? '<span class="badge stale">Price may be outdated</span>' : ''}
+            ${l.rating ? `<span>${rating}</span>` : ''}
+            ${l.claimed || l.rooms_available != null ? roomsBadge(l, ' open') : ''}
+            <label class="check cmp"><input type="checkbox" data-cmp="${l.id}" aria-label="Compare ${esc(l.name)}" ${state.compare.has(l.id) ? 'checked' : ''}> Compare</label>
           </div>
-          <label class="check cmp"><input type="checkbox" data-cmp="${l.id}" ${state.compare.has(l.id) ? 'checked' : ''}> Compare</label>
         </div>
       </article>`;
   }
@@ -195,15 +239,20 @@
     pins.clear();
     const markers = items.map((l) => {
       const m = L.marker([l.lat, l.lng], {
-        title: l.name,
+        title: l.name, keyboard: false,
         icon: L.divIcon({
           className: 'leaflet-pin-wrap',
-          html: `<button class="pin${l.rooms_available === 0 ? ' full' : ''}${l.price_min == null ? ' unpriced' : ''}" aria-label="${esc(l.name)}${l.price_min == null ? ', price not listed' : ', from ' + l.price_min + ' pesos'}">${pinLabel(l.price_min)}</button>`,
-          iconSize: null,
+          html: `<button class="pin${l.rooms_available === 0 ? ' full' : ''}${l.price_min == null ? ' unpriced' : ''}" aria-label="Preview ${esc(l.name)}">${l.price_min == null ? pinIcon : pinLabel(l.price_min)}</button>`,
+          iconSize: [36, 36],
         }),
       });
-      m.on('click', () => openDetail(l.id));
-      m.on('add', () => pins.set(l.id, { m, el: m.getElement()?.querySelector('.pin') }));
+      m.on('click', () => previewPlace(l.id));
+      m.on('add', () => {
+        const el = m.getElement()?.querySelector('.pin');
+        if (el) el.dataset.name = l.name;
+        el?.classList.toggle('selected', selectedId === l.id);
+        pins.set(l.id, { m, el });
+      });
       pins.set(l.id, { m, el: null });
       return m;
     });
@@ -215,7 +264,11 @@
     return pin?.el || pin?.m.getElement()?.querySelector('.pin');
   }
 
+  // Mobile filters temporarily take the whole screen. Fit once the map has a height.
+  let pendingFit = false;
   function fitTo(items) {
+    pendingFit = !$('#map').clientHeight;
+    if (pendingFit) return;
     lastProgrammatic = Date.now();
     if (!items.length) {
       if (state.f.near) map.setView([state.f.near.lat, state.f.near.lng], 14);
@@ -224,7 +277,138 @@
     if (items.length === 1) { map.setView([items[0].lat, items[0].lng], 16); return; }
     const points = items.map((l) => [l.lat, l.lng]);
     if (state.f.near) points.push([state.f.near.lat, state.f.near.lng]);
-    map.fitBounds(points, { padding: [40, 40] });
+    map.fitBounds(points, { padding: [32, 32], maxZoom: 16, animate: false });
+  }
+
+  const pinIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+  function showPanel(show) {
+    $('#placesPanel').hidden = !show;
+    $('.finder').classList.toggle('map-only', !show);
+    $('#togglePanel').setAttribute('aria-expanded', String(show));
+    $('#togglePanel').textContent = (show ? 'Hide ' : 'Show ') + (selectedId ? 'preview' : 'list');
+    map?.invalidateSize({ animate: false });
+  }
+
+  function recenter() {
+    if (!map) return;
+    pendingFit = false;
+    lastProgrammatic = Date.now();
+    $('#areaBtn').hidden = true;
+    const marker = pins.get(selectedId)?.m;
+    if (marker) {
+      map.setView(marker.getLatLng(), 16, { animate: false });
+      const id = selectedId;
+      clusterer.zoomToShowLayer(marker, () => {
+        if (selectedId === id) pinElement(id)?.classList.add('selected');
+      });
+    } else if (state.listings.length || state.f.near) fitTo(state.listings);
+    else map.setView([C.center.lat, C.center.lng], C.zoom);
+  }
+
+  function backToList() {
+    const id = selectedId;
+    selectedId = null;
+    $('#placePicker').value = '';
+    $('#preview').hidden = true;
+    $('#results').hidden = false;
+    showPanel(true);
+    pinElement(id)?.classList.remove('selected');
+    $('#placesPanel').scrollTop = listScroll;
+    const title = $(`[data-id="${id}"] .place-title`);
+    (title || $('#q')).focus({ preventScroll: true });
+    title?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function previewPlace(id) {
+    if (!id) return backToList();
+    if (!selectedId) listScroll = $('#placesPanel').scrollTop;
+    pinElement(selectedId)?.classList.remove('selected');
+    selectedId = id;
+    $('#placePicker').value = String(id);
+    $('#results').hidden = true;
+    const panel = $('#preview');
+    panel.hidden = false;
+    showPanel(true);
+    pinElement(id)?.classList.add('selected');
+    recenter();
+    renderPreview(id);
+    $('#placesPanel').scrollTop = 0;
+    panel.focus({ preventScroll: true });
+  }
+
+  function renderPreview(id) {
+    const panel = $('#preview');
+    const items = state.listings;
+    const index = items.findIndex(l => l.id === id);
+    if (index < 0) return backToList();
+    const l = items[index];
+    const campus = C.schools[$('#school').value] || nearestSchool(l);
+    const coords = encodeURIComponent(`${l.lat},${l.lng}`);
+    const photos = l.photos.filter(p => p.url);
+    panel.innerHTML = `
+      <div class="preview-nav">
+        <button class="link" id="backToList">All results</button>
+        <span>${index + 1} of ${items.length}</span>
+        <button class="btn btn-ghost" id="prevPlace" ${index === 0 ? 'disabled' : ''}>Previous</button>
+        <button class="btn btn-ghost" id="nextPlace" ${index === items.length - 1 ? 'disabled' : ''}>Next</button>
+      </div>
+      <h2>${esc(l.name)}</h2>
+      <p class="muted">${esc(l.address)}</p>
+      <div class="tags"><span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
+        ${l.verified ? '<span class="badge approved">Verified owner</span>' : ''}
+        ${l.claimed ? roomsBadge(l, ' open') : '<span class="badge unclaimed">Not yet claimed</span>'}
+      </div>
+      <div class="d-price">${priceText(l)}${l.price_min != null ? ' / month' : ''}</div>
+      <div class="d-actions">
+        <button class="btn" id="fullDetails">View full details</button>
+        <a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${coords}">Directions</a>
+      </div>
+      <figure class="preview-photo"></figure>
+      ${campus ? `<p class="campus">${esc(campus.name)}<br>Estimated walk of ${trip(l, campus).walk} minutes</p>` : ''}
+      <a class="link" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coords}" target="_blank" rel="noopener noreferrer">Explore nearby Street View</a>
+      <p class="hint">Google Maps may show a nearby street. Coverage varies.</p>
+      ${trustHtml(l)}
+      ${l.claimed && l.description ? `<p>${esc(l.description)}</p>` : ''}
+      ${l.amenities.length ? `<p>${l.amenities.map(a => esc(a.name)).join(', ')}</p>` : ''}`;
+    $('#backToList').onclick = backToList;
+    $('#prevPlace').onclick = () => previewPlace(items[index - 1].id);
+    $('#nextPlace').onclick = () => previewPlace(items[index + 1].id);
+    $('#fullDetails').onclick = () => openDetail(id);
+    const figure = $('.preview-photo', panel);
+    function showPhoto(n) {
+      if (!photos.length) {
+        figure.innerHTML = pinIcon + '<span>No listing photos available</span>';
+        return;
+      }
+      const photo = photos[n];
+      figure.innerHTML = `<img alt="${esc(l.name)}, photo ${n + 1}" referrerpolicy="no-referrer">
+        <figcaption>${esc(photo.credit)}${photos.length > 1 ? `
+          <button class="link" data-photo="-1">Previous photo</button> ${n + 1}/${photos.length}
+          <button class="link" data-photo="1">Next photo</button>` : ''}</figcaption>`;
+      const img = $('img', figure);
+      img.onerror = () => {
+        if (!figure.contains(img)) return;
+        photos.splice(n, 1);
+        showPhoto(n % photos.length || 0);
+      };
+      img.src = photo.url;
+      figure.querySelectorAll('button').forEach(b => {
+        b.onclick = () => {
+          showPhoto((n + Number(b.dataset.photo) + photos.length) % photos.length);
+          $(`[data-photo="${b.dataset.photo}"]`, figure)?.focus();
+        };
+      });
+    }
+    showPhoto(0);
+  }
+
+  function updateFilters() {
+    const f = state.f;
+    const count = [f.type, f.min_price, f.max_price, f.gender, f.available, f.priced, state.savedOnly].filter(Boolean).length + f.amenities.length;
+    $('#toggleFilters').textContent = count ? `Filters (${count})` : 'Filters';
+    $('#typeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === f.type)));
+    $('#radius').disabled = !f.near;
   }
 
   /* ---------- filters ---------- */
@@ -246,7 +430,18 @@
     });
     f.amenities = p.getAll('amenities[]').slice(0, 30);
     const legacyIds = (p.get('ids') || '').split(',').map(Number);
-    f.ids = [...new Set([...p.getAll('ids[]').map(Number), ...legacyIds])].filter((id) => id > 0).slice(0, 50);
+    f.ids = [...new Set([...p.getAll('ids[]').map(Number), ...legacyIds])].filter(id => Number.isSafeInteger(id) && id > 0).slice(0, 50);
+    const school = C.schools.findIndex(s => s.name === p.get('school'));
+    if (school >= 0) {
+      $('#radius').value = p.get('radius') || '3';
+      f.radius = Number($('#radius').value) || 3;
+      $('#radius').value = f.radius;
+      const s = C.schools[school];
+      setNear(s, s.name, false);
+      f.sort = p.get('sort') || 'newest';
+    }
+    if (![...$('#sort').options].some(o => !o.disabled && o.value === f.sort)) f.sort = 'newest';
+    if (!Object.hasOwn(C.types, f.type)) f.type = '';
     f.available = p.get('available') === '1';
     f.priced = p.get('priced') === '1';
 
@@ -267,7 +462,12 @@
     ['q', 'type', 'gender', 'min_price', 'max_price'].forEach((key) => {
       if (f[key] !== '') p.set(key, f[key]);
     });
-    if (f.sort !== 'newest') p.set('sort', f.sort);
+    const school = C.schools[$('#school').value];
+    if (school) {
+      p.set('school', school.name);
+      p.set('radius', f.radius);
+    }
+    if (f.sort !== 'newest' && (school || f.sort !== 'nearest')) p.set('sort', f.sort);
     f.amenities.forEach((amenity) => p.append('amenities[]', amenity));
     if (f.ids.length) p.set('ids', f.ids.join(','));
     if (f.available) p.set('available', '1');
@@ -276,8 +476,9 @@
     history.replaceState(null, '', location.pathname + (next ? `?${next}` : '') + location.hash);
   }
 
-  function setNear(point, label) {
+  function setNear(point, label, search = true) {
     state.f.near = point;
+    $('#school').value = point.name ? String(C.schools.indexOf(point)) : '';
     state.f.sort = 'nearest';
     $('#sort').querySelector('[value=nearest]').disabled = false;
     $('#sort').value = 'nearest';
@@ -292,10 +493,13 @@
         icon: L.divIcon({ className: 'me-dot-wrap', html: '<div class="me-dot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
       }).addTo(map);
     }
-    refresh();
+    if (search) refresh();
   }
 
   function resetFilters() {
+    state.f.sort = $('#sort').value = 'newest';
+    state.f.radius = 3;
+    $('#radius').value = '3';
     state.f = { ...state.f, q: '', type: '', gender: '', min_price: '', max_price: '', amenities: [], ids: [], available: false, priced: false, bbox: null };
     $('#idsChip').hidden = true;
     state.savedOnly = false;
@@ -305,7 +509,7 @@
     $('#amenCount').textContent = '';
     $('#typeSeg .on').classList.remove('on');
     $('#typeSeg [data-type=""]').classList.add('on');
-    if (state.f.near) clearNear(); else refresh();
+    clearNear();
   }
 
   function clearNear() {
@@ -323,6 +527,26 @@
   function bind() {
     if (bound) return;
     bound = true;
+    $('#placePicker').onchange = e => previewPlace(Number(e.target.value));
+    $('#recenter').onclick = recenter;
+    $('#togglePanel').onclick = () => showPanel($('#placesPanel').hidden);
+    $('#resetFilters').onclick = resetFilters;
+    $('#loadMore').onclick = () => { page++; load({ more: true, fit: !state.f.bbox }); };
+    $('#toggleFilters').onclick = () => {
+      $('#moreFilters').hidden = !$('#moreFilters').hidden;
+      $('#toggleFilters').setAttribute('aria-expanded', String(!$('#moreFilters').hidden));
+    };
+    $('#showResults').onclick = () => {
+      $('#toggleFilters').click();
+      $('#toggleFilters').focus();
+      $('#placesPanel').scrollTop = 0;
+    };
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || $('dialog[open]')) return;
+      if ($('#placesPanel').hidden) showPanel(true);
+      else if (selectedId) backToList();
+      else if (!$('#moreFilters').hidden) $('#showResults').click();
+    });
 
     const reload = debounce(() => refresh());
     $('#q').oninput = (e) => { state.f.q = e.target.value.trim(); reload(); };
@@ -357,7 +581,7 @@
         e.target.checked = true;
       }
       state.savedOnly = e.target.checked;
-      render(true);
+      load({ fit: true });
     };
 
     $('#typeSeg').onclick = (e) => {
@@ -378,7 +602,7 @@
     $('#school').onchange = (e) => {
       if (e.target.value === '') return clearNear();
       const s = C.schools[+e.target.value];
-      setNear({ lat: s.lat, lng: s.lng }, s.name);
+      setNear(s, s.name);
     };
 
     $('#nearMe').onclick = () => {
@@ -400,6 +624,8 @@
 
     $('#areaBtn').onclick = () => {
       const b = map.getBounds();
+      if (selectedId) backToList();
+      showPanel(true);
       state.f.bbox = { south: b.getSouth(), north: b.getNorth(), west: b.getWest(), east: b.getEast() };
       $('#areaChip').hidden = false;
       load({ fit: false });
@@ -412,9 +638,11 @@
       } else if (state.savedOnly) {
         state.savedOnly = false;
         $('#savedOnly').checked = false;
+        $('#shareSaved').hidden = true;
+        return load({ fit: true });
       }
       $('#shareSaved').hidden = !state.favs.size;
-      if (state.listings.length) render(false);
+      if (state.listings.length) renderList(state.listings);
     });
   }
 
@@ -501,7 +729,7 @@
   }
   function nearestSchool(l) {
     let best = null;
-    C.schools.forEach((s) => { const d = km(l, s); if (d <= 3 && (!best || d < best.d)) best = { d, name: s.name, km: Math.round(d * 10) / 10 }; });
+    C.schools.forEach((s) => { const d = km(l, s); if (d <= 3 && (!best || d < best.d)) best = { ...s, d, km: Math.round(d * 10) / 10 }; });
     return best;
   }
 
@@ -714,7 +942,8 @@
         favorited ? state.favs.add(l.id) : state.favs.delete(l.id);
         $('#favBtn').textContent = favorited ? '♥ Saved' : '♡ Save';
         $('#shareSaved').hidden = !state.favs.size;
-        render(false);
+        if (state.savedOnly) load();
+        else renderList(state.listings);
       } catch (ex) { App.toast(ex.message); }
     };
 
