@@ -10,6 +10,21 @@ beforeEach(function () {
     $this->importer = app(OsmDormImporter::class);
 });
 
+it('finds a nearby dorm by lowercase name and paginates the radius search', function () {
+    // Some SQLite builds omit the math functions provided by MySQL and Postgres.
+    if (DB::getDriverName() === 'sqlite') {
+        foreach (['radians' => 'deg2rad', 'cos' => 'cos', 'sin' => 'sin', 'acos' => 'acos'] as $sql => $php) {
+            DB::connection()->getPdo()->sqliteCreateFunction($sql, $php, 1);
+        }
+    }
+    $this->importer->import($this->importer->snapshot());
+    $place = Listing::where('osm_id', 'node/1256993845')->firstOrFail();
+    $this->getJson("/api/listings?q=chejenlou&lat={$place->lat}&lng={$place->lng}&radius=1&sort=nearest")
+        ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $place->id);
+    $this->getJson('/api/listings?q=chejenlou&lat=7.1&lng=125.6&radius=1&sort=nearest')
+        ->assertOk()->assertJsonPath('meta.total', 0);
+});
+
 it('imports real places without inventing prices or contacts', function () {
     $stats = $this->importer->import($this->importer->snapshot());
 

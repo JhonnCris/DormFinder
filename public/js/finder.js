@@ -282,15 +282,14 @@
 
   function cardHtml(l) {
     const photo = listingPhotos(l)[0];
-    const initial = esc(l.name.charAt(0).toUpperCase());
     const thumb = photo
-      ? `<div class="thumb" data-initial="${initial}"><img src="${esc(photo.url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`
-      : `<div class="thumb" aria-hidden="true">${initial}</div>`;
+      ? `<div class="thumb"><img src="${esc(photo.url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`
+      : l.photo_gallery ? '' : `<div class="thumb" aria-hidden="true">${pinIcon}</div>`;
     const price = priceText(l);
     const rating = l.rating ? `<span class="stars">★</span> ${l.rating} (${l.reviews_count})` : 'No reviews yet';
     return `
       <article class="card" data-id="${l.id}">
-        ${photo ? thumb : ''}
+        ${thumb}
         <div>
           <h2><button class="place-title">${esc(l.name)}</button>${state.favs.has(l.id) ? ' <small>Saved</small>' : ''}</h2>
           <div class="facts">${esc(l.address)}</div>
@@ -332,11 +331,11 @@
     if (img.closest('.photo-link')) return img.remove();
     if (!img.closest('.thumb, .gallery')) return;
     const thumb = img.closest('.thumb');
-    if (thumb) { thumb.textContent = thumb.dataset.initial || ''; thumb.setAttribute('aria-hidden', 'true'); }
+    if (thumb) thumb.innerHTML = pinIcon;
     else {
       const gallery = img.closest('.gallery');
       img.closest('figure')?.remove();
-      if (!gallery.querySelector('figure')) gallery.textContent = 'Photos unavailable.';
+      if (!gallery.querySelector('figure')) gallery.innerHTML = noPhoto;
     }
   }, true);
 
@@ -353,7 +352,7 @@
         title: l.name, keyboard: false,
         icon: L.divIcon({
           className: 'leaflet-pin-wrap',
-          html: `<button class="pin${l.rooms_available === 0 ? ' full' : ''}${l.price_min == null ? ' unpriced' : ''}" aria-label="Preview ${esc(l.name)}${hasPhoto ? ' with photos' : ''}">${l.price_min == null ? icon : pinLabel(l.price_min)}</button>`,
+          html: `<button class="pin${l.rooms_available === 0 ? ' full' : ''}${l.price_min == null ? ' unpriced' : ''}" aria-label="Preview ${esc(l.name)}${hasPhoto ? ' with photos' : ''}">${l.price_min == null ? icon : (hasPhoto ? '' : pinIcon) + pinLabel(l.price_min)}</button>`,
           iconSize: [36, 36],
         }),
       });
@@ -394,6 +393,8 @@
   const pinIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
 
   const cameraIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>';
+
+  const noPhoto = `<div class="ph">${pinIcon}<span>No listing photos available</span></div>`;
 
   function showPanel(show) {
     $('#placesPanel').hidden = !show;
@@ -1115,7 +1116,7 @@
     const photos = listingPhotos(l);
     const gallery = photos.length
       ? photos.map(p => `<figure><img src="${esc(p.url)}" alt="${esc(p.alt)}" loading="lazy" referrerpolicy="no-referrer">${p.credit ? `<figcaption>${photoCredit(p)}</figcaption>` : ''}</figure>`).join('')
-      : l.photo_gallery ? '' : `<div class="ph">No photos yet</div>`;
+      : l.photo_gallery ? '' : noPhoto;
     // No fixed origin: Google Maps starts from the viewer's own location.
     const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`;
     const osm = `https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=18/${l.lat}/${l.lng}`;

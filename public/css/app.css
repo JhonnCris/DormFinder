@@ -137,6 +137,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gulf);outline:none;bo
 #map .leaflet-pin-wrap{display:grid;place-items:center}
 #map .pin,#map .marker-cluster div{border:2px solid var(--card);background:var(--gulf);color:var(--card);box-shadow:0 2px 5px var(--pin-shadow);font:700 14px var(--font-body);display:grid;place-items:center;min-width:36px;height:36px;padding:0 8px}
 #map .pin.unpriced{padding:0}
+#map .pin:not(.unpriced):has(svg){display:flex;gap:3px}
 #map .pin.full{background:var(--muted)}
 #map .marker-cluster{background:var(--mist)}
 #map .marker-cluster div{margin:2px;border-radius:50%}
@@ -194,7 +195,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gulf);outline:none;bo
 
 .gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 14px;padding-bottom:4px}
 .gallery img{height:200px;border-radius:8px;scroll-snap-align:start;flex:0 0 auto;max-width:92%}
-.gallery .ph{height:140px;flex:1;border-radius:8px;background:var(--mist);display:grid;place-items:center;color:var(--muted)}
+.gallery .ph{height:140px;flex:1;border-radius:8px;background:var(--mist);display:grid;place-content:center;justify-items:center;gap:8px;color:var(--muted)}
+.thumb svg,.gallery .ph svg{width:32px;height:32px;color:var(--gulf)}
 .d-price{font:700 24px 'Bricolage Grotesque'}
 .d-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .d-actions a.btn{text-decoration:none;display:inline-block}

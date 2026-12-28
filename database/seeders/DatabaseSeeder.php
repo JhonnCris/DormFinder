@@ -9,6 +9,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // A Render cold start must not reimport places over a moderated directory.
+        if (app()->environment('production') && \App\Models\Listing::exists()) {
+            return;
+        }
+
         $this->call(AmenitySeeder::class);
 
         $importer = app(OsmDormImporter::class);

@@ -100,7 +100,11 @@ class Listing extends Model
 
     public function scopeNear(Builder $query, float $lat, float $lng, float $radius): Builder
     {
-        $distance = '(6371 * acos(cos(radians(?)) * cos(radians(lat)) * cos(radians(lng) - radians(?)) + sin(radians(?)) * sin(radians(lat))))';
+        $cosine = 'cos(radians(?)) * cos(radians(lat)) * cos(radians(lng) - radians(?)) + sin(radians(?)) * sin(radians(lat))';
+        // Roundoff at the exact pin can put acos outside its domain.
+        $clamped = $query->getConnection()->getDriverName() === 'sqlite'
+            ? "min(1, max(-1, $cosine))" : "least(1, greatest(-1, $cosine))";
+        $distance = "(6371 * acos($clamped))";
 
         // Cheap box test first so the database can use the lat/lng index before doing trigonometry.
         $dLat = $radius / 111.0;
@@ -110,16 +114,16 @@ class Listing extends Model
             ->whereBetween('lat', [$lat - $dLat, $lat + $dLat])
             ->whereBetween('lng', [$lng - $dLng, $lng + $dLng])
             ->selectRaw("$distance as distance_km", [$lat, $lng, $lat])
-            ->having('distance_km', '<=', $radius);
+            ->whereRaw("$distance <= ?", [$lat, $lng, $lat, $radius]);
     }
 
     public function scopeFilter(Builder $query, array $filters): Builder
     {
         return $query
             ->when($filters['q'] ?? null, fn (Builder $q, string $value) => $q->where(function (Builder $q) use ($value) {
-                $q->where('name', 'like', "%{$value}%")
-                    ->orWhere('address', 'like', "%{$value}%")
-                    ->orWhere('barangay', 'like', "%{$value}%");
+                $q->whereLike('name', "%{$value}%")
+                    ->orWhereLike('address', "%{$value}%")
+                    ->orWhereLike('barangay', "%{$value}%");
             }))
             ->when($filters['type'] ?? null, fn (Builder $q, string $value) => $q->where('type', $value))
             ->when($filters['gender'] ?? null, fn (Builder $q, string $value) => $q->whereIn('gender_policy', [$value, 'any']))

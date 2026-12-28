@@ -1,0 +1,17 @@
+*
+!app/
+!artisan
+!bootstrap/
+!composer.json
+!composer.lock
+!config/
+!database/
+!public/
+!resources/
+!routes/
+!docker/
+bootstrap/cache/*
+database/*.sqlite*
+public/storage
+public/build
+public/hot

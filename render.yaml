@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: dormfinder-davao
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: 'off'
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Dorm Finder Davao
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: 'false'
+      - key: DORMFINDER_KEY
+        generateValue: true
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: dormfinder-davao-db
+          property: connectionString
+      - key: TRUSTED_PROXIES
+        value: '*'
+      - key: SESSION_SECURE_COOKIE
+        value: 'true'
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: MAIL_MAILER
+        value: array
+
+databases:
+  - name: dormfinder-davao-db
+    region: singapore
+    plan: free
+    ipAllowList: []
