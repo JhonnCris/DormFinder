@@ -9,6 +9,29 @@ $vhila = [
 
 // Keep publisher links as fallbacks. Heights are for public Facebook posts at 350px wide.
 return [
+    'node/3339875262' => [ // GreenWindows Hotel, FTC Tower, Mount Apo Street
+        'facebook_rooms' => [
+            '6-bed dorm' => '1685660693568161',
+            '10-bed dorm' => '1687617693372461',
+            '12-bed dorm' => '1688542789946618',
+            '14-bed dorm' => '1689503453183885',
+            '16-bed dorm' => '1690348823099348',
+        ],
+        'height' => 350,
+        'url' => 'https://www.facebook.com/istayedatGWD/photos',
+        'label' => 'See photos on Facebook',
+    ],
+    'way/477315497' => [ // Davao Hub Bed & Breakfast, General Luna Street
+        'facebook_photo' => '1626936306109923',
+        'height' => 700,
+        'url' => 'https://www.facebook.com/davaohub1/photos',
+        'label' => 'See photos on Facebook',
+    ],
+    'node/1239479103' => [ // Ang Dormitory
+        'street_view' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418334922!5m2!1sen!2sph!6m8!1m7!1sS2lQj74lw03rdyjCZh1ckw!2m2!1d7.076424172623272!2d125.61685088420852!3f110.75627!4f0!5f0.7820865974627469',
+        'url' => 'https://www.google.com/maps/@?api=1&map_action=pano&pano=S2lQj74lw03rdyjCZh1ckw&heading=110.75627',
+        'label' => 'Open Street View in Google Maps',
+    ],
     'way/406209507' => [ // Our Lady of Carmelite Dormitel
         'street_view' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418572744!5m2!1sen!2sph!6m8!1m7!1sROrvzTnFZPdl53J5GBHCjQ!2m2!1d7.082863441196491!2d125.61625263389945!3f152.101!4f0!5f0.7820865974627469',
         'url' => 'https://www.google.com/maps/@?api=1&map_action=pano&pano=ROrvzTnFZPdl53J5GBHCjQ&heading=152.101',
@@ -119,7 +142,7 @@ return [
     ],
     'node/12880916443' => [ // 100 Roxas Avenue
         'facebook_photo' => '1596573757343896',
-        'height' => 590,
+        'height' => 632,
         'url' => 'https://www.facebook.com/100RoxasAvenue/photos',
         'label' => 'See photos on Facebook',
     ],
@@ -134,6 +157,8 @@ return [
         'label' => 'View photo on Google Maps (Oct 2016)',
     ],
     'way/543520041' => [ // Arkiville Boarding House
+        'notice' => 'Street View shows UP Road near the pin. Confirm the boarding house entrance before visiting.',
+        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798418227546!6m8!1m7!1s2Emdm8-YvaMNcy2HIZU59Q!2m2!1d7.086402871517399!2d125.48789933263097!3f161.60141!4f0!5f0.7820865974627469',
         'place_id' => 'ChIJtWO2PxgS-TIR7WS_ZTJbGvI',
         'url' => 'https://www.google.com/maps/@7.086145,125.4882568,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICMvKDXwQE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wgmvq3MNV1gRlteMr6IJaQWGqcbzOTmi0yNQycr4d5CM2m0JGA9asWAio5LQ6u4jztnDK2Nu2cdMy1S8vK39NOjyhg3jmgZLso217k3LIlFCQWQUEcf4ZjYjyOaeJIUWD2nFSh6Rg%3Dw152-h86-k-no!7i1920!8i1080',
         'label' => 'View photo on Google Maps (Nov 2019)',
@@ -209,6 +234,8 @@ return [
         'label' => 'View photo on Google Maps (Feb 2024)',
     ],
     'node/6146854836' => [ // Laud Dormitory
+        'notice' => 'Street View shows the approach from Bago Oshiro Road. The dorm is set back from the road.',
+        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798418273788!6m8!1m7!1s1DuILAr2EKzOqUDQc-XepA!2m2!1d7.082555223674337!2d125.49682729933956!3f257.73495!4f0!5f0.7820865974627469',
         'url' => 'https://www.google.com/maps/@7.0824964,125.4965314,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIDexs72NQ!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WiUH9gtvStZUVgGrH_vRaHsVvxpubwDMP2Gz5FWFEhX2pPI_R0TbMto1RCQPtYo-hIAzuwYgb3pFz-LL9JXn5PYTX2co5rMyiLXZcAHrZPhyr8X6Hsa7Rr5DSMwfKw6RDfl5PnN%3Dw86-h114-k-no!7i3468!8i4624',
         'label' => 'View photo on Google Maps (Oct 2022)',
     ],
@@ -291,6 +318,8 @@ return [
         'label' => 'View photo on Google Maps (Dec 2023)',
     ],
     'node/13294532637' => [ // Sampaguita Dormitel
+        'notice' => 'Street View shows the roadside near the pin. See the Google Maps photo for the covered walkway.',
+        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798418123907!6m8!1m7!1sJkG5U__43PSgosr7E9q-Hw!2m2!1d6.930290398087783!2d125.33585458822573!3f351.21524!4f0!5f0.7820865974627469',
         'place_id' => 'ChIJ-5ERzTep-TIR6GrlX4d5vq0',
         'url' => 'https://www.google.com/maps/@6.9304727,125.3358262,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIDe5emhJw!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wh3jcttNfAsjcx3EWcDjCYXeijYKf9AKkVrue9woCj3NDApUhLW3N0SO1YTTXo3gGC0vSxWcbZHMzHrOuzRmd3AMMfPLi4VRUZga8gW_JA-L3WCBC1PkZuCDd66CxVLHihJOpyJ%3Dw86-h190-k-no!7i1816!8i4032',
         'label' => 'View photo on Google Maps (Oct 2022)',

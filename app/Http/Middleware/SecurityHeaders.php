@@ -19,7 +19,7 @@ class SecurityHeaders
         ."style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; "
         ."font-src https://fonts.gstatic.com; "
         ."img-src 'self' data: blob: https:; "
-        ."connect-src 'self' https://nominatim.openstreetmap.org{googleRequests}; "
+        ."connect-src 'self' https://nominatim.openstreetmap.org https://routing.openstreetmap.de{googleRequests}; "
         ."worker-src 'self'; manifest-src 'self'; "
         ."object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 

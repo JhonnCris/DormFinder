@@ -147,6 +147,7 @@
   }
 
   function render(fit) {
+    clearWalk();
     const items = state.listings;
     const n = items.length;
     $('#loadMore').hidden = n >= state.total;
@@ -205,10 +206,15 @@
     const gallery = l.photo_gallery;
     if (!gallery) return '';
     const placePhotos = mapsKey && gallery.place_id;
-    if (inList && (gallery.street_view || gallery.facebook_photo || placePhotos)) {
+    if (inList && (gallery.street_view || gallery.facebook_photo || gallery.facebook_rooms || placePhotos)) {
       return `<button type="button" class="link photo-link">${cameraIcon}${gallery.street_view && !placePhotos ? 'Preview Street View' : 'Preview photos'}</button>`;
     }
     return `<a class="photo-link" href="${esc(gallery.url)}" target="_blank" rel="noopener noreferrer">${cameraIcon}${esc(gallery.label)}</a>`;
+  }
+
+  function facebookPhotoUrl(id) {
+    const post = encodeURIComponent(`https://www.facebook.com/photo/?fbid=${id}`);
+    return `https://www.facebook.com/plugins/post.php?href=${post}&show_text=false&width=350`;
   }
 
   // Load third-party media only for the selected pin. Keep the source link if embeds are blocked.
@@ -216,13 +222,17 @@
     const gallery = l.photo_gallery;
     if (!gallery) return '';
     const link = galleryLink(l);
-    if (/^\d+$/.test(gallery.facebook_photo)) {
-      const post = encodeURIComponent(`https://www.facebook.com/photo/?fbid=${gallery.facebook_photo}`);
-      const frame = `<iframe class="facebook-photo" title="${esc(l.name)} on Facebook" loading="lazy"
+    const rooms = Object.entries(gallery.facebook_rooms || {});
+    const first = rooms[0]?.[1] || gallery.facebook_photo;
+    if (/^\d+$/.test(first)) {
+      const picker = rooms.length ? `<label>Room type<select id="roomPhoto">
+        ${rooms.map(([room, id]) => `<option value="${esc(id)}">${esc(room)}</option>`).join('')}
+      </select></label>` : '';
+      const frame = `${picker}<iframe class="facebook-photo" title="${esc(l.name)} room photos on Facebook" loading="lazy"
         width="350" height="${Number(gallery.height)}"
-        src="https://www.facebook.com/plugins/post.php?href=${post}&amp;show_text=false&amp;width=350"></iframe>
-        <p class="hint">Older post. Confirm current rates and availability with the property.</p>`;
-      return (hasPhotos ? `<details class="more-photos"><summary>More photos from Facebook</summary>${frame}</details>` : frame) + link;
+        src="${esc(facebookPhotoUrl(first))}"></iframe>
+        <p class="hint">Confirm current rates and availability with the property.</p>`;
+      return (hasPhotos ? `<details class="more-photos"><summary>Room photos from Facebook</summary>${frame}</details>` : frame) + link;
     }
     const street = gallery.street_view ? `<iframe class="street-photo" title="Google Street View near ${esc(l.name)}" loading="lazy"
       src="${esc(gallery.street_view)}" allowfullscreen></iframe>` : '';
@@ -270,7 +280,7 @@
           <div class="facts">
             <span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
             ${l.barangay ? `<span>${esc(l.barangay)}</span>` : ''}
-            ${l.distance_km != null ? `<span>${l.distance_km} km away</span>` : ''}
+            ${l.distance_km != null ? `<span>${l.distance_km} km straight-line</span>` : ''}
           </div>
           <div class="facts">
             ${l.verified ? '<span class="badge approved">Verified owner</span>' : ''}
@@ -376,6 +386,10 @@
     lastProgrammatic = Date.now();
     $('#areaBtn').hidden = true;
     const marker = pins.get(selectedId)?.m;
+    if (walkLayers) {
+      map.fitBounds(walkLayers.getBounds(), { padding: [36, Math.min(64, map.getSize().y / 4)], maxZoom: 17, animate: false });
+      return;
+    }
     if (marker) {
       map.setView(marker.getLatLng(), 16, { animate: false });
       const id = selectedId;
@@ -387,6 +401,7 @@
   }
 
   function backToList() {
+    clearWalk();
     const id = selectedId;
     selectedId = null;
     $('#placePicker').value = '';
@@ -403,6 +418,7 @@
 
   function previewPlace(id) {
     if (!id) return backToList();
+    clearWalk();
     if (!selectedId) listScroll = $('#placesPanel').scrollTop;
     pinElement(selectedId)?.classList.remove('selected');
     selectedId = id;
@@ -448,6 +464,12 @@
         <button class="btn" id="fullDetails">View full details</button>
         <a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${coords}">Directions</a>
       </div>
+      <div class="walk">
+        <button class="link" id="walkFromMe" aria-describedby="walkPrivacy">Walking route from me</button>
+        <p role="status" id="walkStatus"></p>
+        <p class="hint" id="walkPrivacy">Uses your location once. The <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">FOSSGIS route service</a> receives and logs both points.</p>
+        <p class="hint" id="walkCredit" hidden>OSRM · © OpenStreetMap contributors · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Fix the map</a></p>
+      </div>
       ${campus ? `<p class="campus">${esc(campus.name)}<br>Estimated walk of ${trip(l, campus).walk} minutes</p>` : ''}
       ${l.photo_gallery?.street_view ? '' : `<a class="link" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coords}" target="_blank" rel="noopener noreferrer">Explore nearby Street View</a>
       <p class="hint">Google Maps may show a nearby street. Coverage varies.</p>`}
@@ -455,10 +477,17 @@
       ${l.claimed && l.description ? `<p>${esc(l.description)}</p>` : ''}
       ${l.amenities.length ? `<p>${l.amenities.map(a => esc(a.name)).join(', ')}</p>` : ''}`;
     loadPlaceMedia($('gmp-place-details-compact', panel));
+    const roomPhoto = $('#roomPhoto', panel);
+    if (roomPhoto) roomPhoto.onchange = () => {
+      const frame = $('.facebook-photo', panel);
+      frame.title = `${l.name} on Facebook, ${roomPhoto.selectedOptions[0].text}`;
+      frame.src = facebookPhotoUrl(roomPhoto.value);
+    };
     $('#backToList').onclick = backToList;
     $('#prevPlace').onclick = () => previewPlace(items[index - 1].id);
     $('#nextPlace').onclick = () => previewPlace(items[index + 1].id);
     $('#fullDetails').onclick = () => openDetail(id);
+    $('#walkFromMe').onclick = () => traceWalk(l);
     const figure = $('.preview-photo', panel);
     function showPhoto(n) {
       if (!photos.length) {
@@ -704,21 +733,12 @@
       setNear(s, s.name);
     };
 
-    $('#nearMe').onclick = () => {
-      if (!navigator.geolocation) return App.toast('This browser cannot share your location.');
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const { latitude: lat, longitude: lng } = pos.coords;
-          const b = C.bounds;
-          if (lat < b.south || lat > b.north || lng < b.west || lng > b.east) {
-            return App.toast('You seem to be outside the Davao Region. Pick a school to search near it instead.', 5000);
-          }
-          $('#school').value = '';
-          setNear({ lat, lng }, 'you');
-        },
-        () => App.toast('Location is blocked. Allow it in your browser, or pick a school instead.'),
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
+    $('#nearMe').onclick = async () => {
+      try {
+        const point = await userLocation();
+        $('#school').value = '';
+        setNear(point, 'you');
+      } catch (err) { App.toast(err.message, 5000); }
     };
 
     $('#areaBtn').onclick = () => {
@@ -813,6 +833,96 @@
     $('#compareDlg').close();
     openDetail(+a.dataset.open);
   });
+
+  /* ---------- optional walking directions ---------- */
+  function userLocation() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error('Location requires HTTPS or localhost and a supported browser.'));
+      navigator.geolocation.getCurrentPosition(({ coords }) => {
+        const { latitude: lat, longitude: lng } = coords;
+        const b = C.bounds;
+        if (lat < b.south || lat > b.north || lng < b.west || lng > b.east) {
+          return reject(new Error('Your location is outside the Davao Region. Try searching near a school.'));
+        }
+        resolve({ lat, lng });
+      }, err => reject(new Error(err.code === 1
+        ? 'Location blocked. Allow location access in your browser to try again.'
+        : 'Could not find your location. Check your GPS and try again.')),
+      { enableHighAccuracy: true, timeout: 8000 });
+    });
+  }
+
+  let walkRequest, walkLayers, walkDestination, lastWalkAt = 0;
+  function clearWalk() {
+    if (!walkRequest) return;
+    walkRequest.abort();
+    walkLayers?.remove();
+    if (walkDestination) clusterer.addLayer(walkDestination);
+    $('#walkSummary').textContent = '';
+    walkRequest = walkLayers = walkDestination = null;
+  }
+
+  const distanceLabel = metres => metres < 1000 ? `${Math.round(metres)} m` : `${(metres / 1000).toFixed(2)} km`;
+  async function traceWalk(place) {
+    const button = $('#walkFromMe');
+    const status = $('#walkStatus');
+    if (walkRequest) {
+      clearWalk();
+      button.textContent = 'Walking route from me';
+      status.textContent = '';
+      $('#walkCredit').hidden = true;
+      recenter();
+      return;
+    }
+    if (Date.now() - lastWalkAt < 1000) {
+      status.textContent = 'Please wait a second before trying again.';
+      return;
+    }
+    const request = walkRequest = new AbortController();
+    button.textContent = 'Cancel route';
+    status.textContent = 'Finding your location…';
+    let start, timer;
+    try {
+      start = await userLocation();
+      if (request !== walkRequest) return;
+      status.textContent = 'Finding a walking route…';
+      const points = [start, place].map(p => `${Number(p.lng).toFixed(5)},${Number(p.lat).toFixed(5)}`).join(';');
+      timer = setTimeout(() => request.abort(), 12000);
+      lastWalkAt = Date.now();
+      const response = await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${points}?overview=full&geometries=geojson&radiuses=100;100`,
+        { signal: request.signal, cache: 'no-store', credentials: 'omit' });
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (request !== walkRequest) return;
+      const route = data.routes?.[0];
+      if (!route?.geometry?.coordinates?.length || !Number.isFinite(route.distance) || !Number.isFinite(route.duration)) throw new Error();
+      if (map) {
+        const line = L.polyline(route.geometry.coordinates.map(([lng, lat]) => [lat, lng]),
+          { color: '#005abc', weight: 5, interactive: false });
+        const origin = L.marker(start, {
+          title: 'Your location', zIndexOffset: 9000,
+          icon: L.divIcon({ className: 'me-dot-wrap', html: '<div class="me-dot"></div>', iconSize: [16, 16] }),
+        });
+        // Keep the destination visible when fitting the route zooms out to a cluster.
+        walkDestination = pins.get(place.id).m;
+        clusterer.removeLayer(walkDestination);
+        walkLayers = L.featureGroup([line, origin, walkDestination]).addTo(map);
+        recenter();
+      }
+      status.textContent = `${distanceLabel(route.distance)} on foot · about ${Math.max(1, Math.round(route.duration / 60))} min`;
+      $('#walkSummary').textContent = status.textContent;
+      if (data.waypoints?.some(w => w.distance > 20)) status.textContent += '. Distance covers mapped paths only.';
+      $('#walkCredit').hidden = false;
+      button.textContent = 'Clear walking route';
+    } catch (err) {
+      if (request !== walkRequest) return;
+      clearWalk();
+      status.textContent = start ? `Walking route unavailable. ${distanceLabel(km(start, place) * 1000)} in a straight line.` : err.message;
+      button.textContent = 'Retry walking route';
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   /* ---------- getting to campus + move-in cost ---------- */
   const rad = (d) => (d * Math.PI) / 180;

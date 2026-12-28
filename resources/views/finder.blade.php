@@ -7,6 +7,7 @@
     <section class="map-wrap" aria-label="Map">
         <div class="map-canvas">
             <div id="map" aria-label="Map of accommodations in Davao"></div>
+            <div id="walkSummary" aria-hidden="true"></div>
             <button type="button" id="areaBtn" class="btn area-btn" hidden>Search this area</button>
             <div id="mapError" role="status" hidden>Map unavailable. You can still browse places below.
                 <button class="link" id="retryMap" type="button">Retry map</button>

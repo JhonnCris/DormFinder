@@ -30,8 +30,13 @@ it('matches the photo filter to unique imported properties with a preview or a g
     foreach (config('place_galleries') as $gallery) {
         expect($gallery['url'])->toMatch('~^https://www\.(google\.com/maps/@|facebook\.com/[\w.]+/photos$)~');
         if (str_contains($gallery['url'], 'facebook.com')) {
-            expect($gallery['facebook_photo'])->toMatch('/^\d+$/')
+            $posts = $gallery['facebook_rooms'] ?? [$gallery['facebook_photo']];
+            expect($posts)->not->toBeEmpty()
+                ->and(array_unique($posts))->toHaveCount(count($posts))
                 ->and($gallery['height'])->toBeInt()->toBeGreaterThan(0);
+            foreach ($posts as $post) {
+                expect($post)->toMatch('/^\d+$/');
+            }
         }
         if (isset($gallery['street_view'])) {
             expect($gallery['street_view'])->toStartWith('https://www.google.com/maps/embed?pb=')
@@ -53,6 +58,7 @@ it('only enables Google media on the finder when a browser key is configured', f
     config(['services.google_maps.browser_key' => null]);
     $page = $this->get('/')->assertOk()->assertDontSee('data-google-maps-key');
     expect($page->headers->get('Content-Security-Policy'))
+        ->toContain('https://routing.openstreetmap.de')
         ->toContain('https://www.facebook.com')->not->toContain('maps.googleapis.com');
 
     config(['services.google_maps.browser_key' => 'test-browser-key']);

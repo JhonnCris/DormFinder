@@ -8,6 +8,8 @@ Search near a campus, narrow the results by distance or budget, then choose a pi
 
 ![Desktop search showing places within 3 km of Ateneo de Davao University](docs/finder-map.jpg)
 
+![Example walking route to Green Windows with distance, time and a room preview](docs/finder-walk.jpg)
+
 <details>
 <summary>See the mobile place preview</summary>
 
@@ -15,9 +17,9 @@ Search near a campus, narrow the results by distance or budget, then choose a pi
 
 </details>
 
-These screenshots show the running app with OpenStreetMap listings in Davao. Walking times are estimates. Directions open in Google Maps.
+These screenshots show the running app with OpenStreetMap listings in Davao. The example route uses a simulated starting point. Walking times are estimates. Directions open in Google Maps.
 
-Select **With photos** and choose a pin. The preview can show room photos, a public Facebook post or an interactive Google Street View of the entrance. Some listings only have a link to a dated photo. Photos and rates can be several years old. Confirm current conditions with the property before booking.
+Select **With photos** and choose a pin. The preview can show room photos, a public Facebook post or an interactive Google Street View near the pin. Some listings only have a link to a dated photo. Photos and rates can be several years old. Confirm current conditions with the property before booking.
 
 ## Setup
 
@@ -63,6 +65,8 @@ Admins mark owners **Verified** (after a phone check) under *Owners & verificati
 Three different people flagging the same place as a scam sends it back to the review queue (`scam_auto_hide` in `config/davao.php`).
 
 ## More features
+
+- **Walking route from me** draws a path from your current location to the selected pin and shows walking distance and estimated time. This optional action needs HTTPS or localhost. The [FOSSGIS routing service](https://routing.openstreetmap.de/about.html) receives and logs both points. Search distances and the offline fallback are straight-line distances.
 
 - **Reviews** need a "I stayed or visited" confirmation; reviewers who messaged the place through the app get a *Verified contact* badge.
 - **Photos added by link** are copied onto our own storage (`php artisan photos:rehost` retries any that failed). Run `php artisan storage:link` once so photos show.
