@@ -21,6 +21,17 @@ it('imports real places without inventing prices or contacts', function () {
         ->and($place->isClaimed())->toBeFalse();
 });
 
+it('matches the photo filter to unique imported properties with a preview or a gallery', function () {
+    $this->importer->import($this->importer->snapshot());
+    $expected = array_keys(config('place_previews') + config('place_galleries'));
+    $this->getJson('/api/listings?with_photos=1&per_page=200')->assertOk()
+        ->assertJsonPath('meta.total', count($expected));
+
+    foreach (config('place_galleries') as $gallery) {
+        expect($gallery['url'])->toMatch('~^https://www\.(google\.com/maps/@|facebook\.com/[\w.]+/photos$)~');
+    }
+});
+
 it('is idempotent', function () {
     $this->importer->import($this->importer->snapshot());
     $count = Listing::count();

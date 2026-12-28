@@ -13,6 +13,30 @@ use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
 
+it('distinguishes external gallery links from uploads and stops showing them on claim', function () {
+    $listing = Listing::factory()->create([
+        'status' => 'approved', 'source' => 'osm', 'osm_id' => 'way/1099472752',
+    ]);
+    $listingUrl = '/api/listings/'.$listing->id;
+    $this->getJson('/api/listings?with_photos=1')->assertOk()->assertJsonPath('meta.total', 1)
+        ->assertJsonPath('data.0.photos', [])->assertJsonPath('data.0.photo_previews', [])
+        ->assertJsonPath('data.0.photo_gallery.url', config('place_galleries')['way/1099472752']['url']);
+    $this->getJson($listingUrl)->assertJsonPath('data.photo_gallery.label', 'View photo on Google Maps (Jan 2023)');
+    $listing->forceFill(['source' => 'owner'])->save();
+    $this->getJson($listingUrl)->assertJsonPath('data.photo_gallery', null);
+    $this->getJson('/api/listings?with_photos=1')->assertJsonPath('meta.total', 0);
+});
+
+it('hides a mismatched directory Facebook page without suppressing an updated owner link', function () {
+    $listing = Listing::factory()->create([
+        'status' => 'approved', 'source' => 'osm', 'osm_id' => 'way/542683848',
+        'facebook_url' => 'https://www.facebook.com/61575035001523',
+    ]);
+    $this->getJson('/api/listings/'.$listing->id)->assertJsonPath('data.facebook_url', null);
+    $listing->update(['facebook_url' => 'https://www.facebook.com/example']);
+    $this->getJson('/api/listings/'.$listing->id)->assertJsonPath('data.facebook_url', $listing->facebook_url);
+});
+
 it('filters by photo availability without mixing source previews with owner uploads', function () {
     $osm = ['source' => 'osm', 'status' => 'approved'];
     $hub = Listing::factory()->create($osm + ['osm_id' => 'way/477315497', 'name' => 'Davao Hub Dormitel']);

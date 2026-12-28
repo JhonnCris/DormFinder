@@ -3,7 +3,7 @@
  * - Searches and place details (GET /api/listings...): network first, last good answer when offline.
  * - Pages: network first, falling back to the last visited copy.
  * Never caches anything for signed-in users' data (favorites, inbox, admin) or non-GET requests. */
-const VERSION = 'dbf-v3';
+const VERSION = 'dbf-v4';
 const STATIC = `${VERSION}-static`;
 const DATA = `${VERSION}-data`;
 const PAGES = `${VERSION}-pages`;

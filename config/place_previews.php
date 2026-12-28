@@ -3,6 +3,48 @@
 // Public link previews, keyed by OSM feature rather than a local database ID.
 // Use the publisher's share thumbnail only. Never import these as owner uploads.
 return [
+    'node/1252307826' => [ // Toril Community Cooperative, Bayanihan Street
+        [
+            'source' => 'https://www.oyorooms.com/ph/57369/',
+            'credit' => 'TCC Condo-Hostel on OYO',
+            'alt' => 'Guest room with a double bed at TCC Condo-Hostel in Toril',
+            'url' => 'https://images.oyoroomscdn.com/uploads/hotel_image/57369/5eeb54fd4dff60fb.jpg',
+        ],
+    ],
+    'node/12880916443' => [ // 100 Roxas Avenue, Barangay 32-D
+        [
+            'source' => 'https://www.trip.com/hotels/davao-del-sur-hotel-detail-38698141/reddoorz-plus-roxas-street-davao/',
+            'credit' => 'RedDoorz Plus at 100 Roxas Avenue on Trip.com',
+            'alt' => 'Street view of the building at 100 Roxas Avenue',
+            'url' => 'https://ak-d.tripcdn.com/images/0200b1200072lennh25F5_R_960_660_R5_D.jpg',
+        ],
+    ],
+    'way/930183220' => [ // Casa Liza Dormitel, Road 6, Doña Vicenta Village
+        [
+            'source' => 'https://www.airbnb.com/rooms/41437484',
+            'credit' => 'Casa Liza Dormitel on Airbnb',
+            'alt' => 'Private room with a double bed at Casa Liza Dormitel',
+            'url' => 'https://a0.muscache.com/im/pictures/ea942c0f-6e98-4fe2-aa5a-750104a08b49.jpg?im_w=720&width=720&quality=70&auto=webp',
+        ],
+        [
+            'source' => 'https://www.airbnb.com/rooms/38745254',
+            'credit' => 'Casa Liza Dormitel on Airbnb',
+            'alt' => 'Room 1 with twin beds and a kitchenette at Casa Liza Dormitel',
+            'url' => 'https://a0.muscache.com/im/pictures/0221213d-8cee-4ce6-844c-f6f82779dea8.jpg?im_w=720&width=720&quality=70&auto=webp',
+        ],
+        [
+            'source' => 'https://www.airbnb.com/rooms/38747097',
+            'credit' => 'Casa Liza Dormitel on Airbnb',
+            'alt' => 'Air-conditioned twin room at Casa Liza Dormitel',
+            'url' => 'https://a0.muscache.com/im/pictures/2ee2839c-b28c-49e4-9588-6fdd40a6ec8d.jpg?im_w=720&width=720&quality=70&auto=webp',
+        ],
+        [
+            'source' => 'https://www.airbnb.com/rooms/725864531724660069',
+            'credit' => 'Casa Liza Dormitel on Airbnb',
+            'alt' => 'Family room with beds and a bunk at Casa Liza Dormitel',
+            'url' => 'https://a0.muscache.com/im/pictures/miso/Hosting-725864531724660069/original/b54d738a-28a5-4452-b853-1fc773654507.jpeg?im_w=720&width=720&quality=70&auto=webp',
+        ],
+    ],
     'way/477315497' => [ // Davao Hub Dormitel, General Luna Street
         [
             'source' => 'https://davaohubbnb.com/',

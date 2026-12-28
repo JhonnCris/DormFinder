@@ -132,7 +132,8 @@ class Listing extends Model
             ->when($filters['priced'] ?? false, fn (Builder $q) => $q->whereNotNull('price_min'))
             ->when($filters['with_photos'] ?? false, fn (Builder $q) => $q->where(fn (Builder $q) => $q
                 ->whereHas('photos')
-                ->orWhere(fn (Builder $q) => $q->where('source', 'osm')->whereIn('osm_id', array_keys(config('place_previews'))))))
+                ->orWhere(fn (Builder $q) => $q->where('source', 'osm')
+                    ->whereIn('osm_id', array_keys(config('place_previews') + config('place_galleries'))))))
             ->when($filters['available'] ?? false, fn (Builder $q) => $q->where('rooms_available', '>', 0))
             ->when($filters['amenities'] ?? [], fn (Builder $q, array $values) => $q->whereHas('amenities', fn (Builder $q) => $q->whereIn('slug', $values)))
             ->when(isset($filters['south'], $filters['north'], $filters['west'], $filters['east']), fn (Builder $q) => $q

@@ -11,6 +11,11 @@ class ListingResource extends JsonResource
     {
         $age = $this->price_confirmed_at ? (int) abs($this->price_confirmed_at->diffInDays(now())) : null;
         $claimed = $this->isClaimed();
+        $facebook = $this->facebook_url;
+        // The imported Duhaylungsod URL leads to a café in the same neighborhood.
+        if (! $claimed && $this->osm_id === 'way/542683848' && str_contains((string) $facebook, '61575035001523')) {
+            $facebook = null;
+        }
 
         return [
             'id'              => $this->id,
@@ -32,7 +37,7 @@ class ListingResource extends JsonResource
             'rooms_available' => $this->rooms_available,
             'contact_name'    => $this->contact_name,
             'contact_phone'   => $this->contact_phone,
-            'facebook_url'    => $this->facebook_url,
+            'facebook_url'    => $facebook,
             'price_confirmed_at' => $this->price_confirmed_at?->toIso8601String(),
             'price_age_days'  => $age,
             'price_stale'     => $this->price_min !== null && ($age === null || $age > config('davao.price_stale_days', 60)),
@@ -48,6 +53,7 @@ class ListingResource extends JsonResource
             'reviews_count'   => (int) ($this->reviews_count ?? 0),
             'distance_km'     => isset($this->distance_km) ? round((float) $this->distance_km, 2) : null,
             'photo_previews'  => $claimed ? [] : (config('place_previews')[$this->osm_id] ?? []),
+            'photo_gallery'   => $claimed ? null : (config('place_galleries')[$this->osm_id] ?? null),
             'photos'          => $this->whenLoaded('photos', fn () => $this->photos->map(fn ($p) => [
                 'id'  => $p->id,
                 'url' => $p->publicUrl(),

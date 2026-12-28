@@ -194,6 +194,13 @@
       : esc(photo.credit);
   }
 
+  function galleryLink(l) {
+    const gallery = l.photo_gallery;
+    if (!gallery) return '';
+    return `<a class="photo-link" href="${esc(gallery.url)}" target="_blank" rel="noopener noreferrer">${cameraIcon}${esc(gallery.label)}</a>
+      ${gallery.notice ? `<p class="trust warn">${esc(gallery.notice)}</p>` : ''}`;
+  }
+
   function cardHtml(l) {
     const photo = listingPhotos(l)[0];
     const initial = esc(l.name.charAt(0).toUpperCase());
@@ -209,6 +216,7 @@
           <h2><button class="place-title">${esc(l.name)}</button>${state.favs.has(l.id) ? ' <small>Saved</small>' : ''}</h2>
           <div class="facts">${esc(l.address)}</div>
           ${photo?.source ? `<small>${photoCredit(photo)}</small>` : ''}
+          ${!photo ? galleryLink(l) : ''}
           <p class="price">${price}${l.price_min != null ? ' <small>per month</small>' : ''}</p>
           <div class="facts">
             <span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
@@ -257,7 +265,7 @@
     clusterer.clearLayers();
     pins.clear();
     const markers = items.map((l) => {
-      const hasPhoto = l.photos.length || l.photo_previews?.length;
+      const hasPhoto = l.photos.length || l.photo_previews?.length || l.photo_gallery;
       const icon = hasPhoto ? cameraIcon : pinIcon;
       const m = L.marker([l.lat, l.lng], {
         title: l.name, keyboard: false,
@@ -379,6 +387,7 @@
       <h2>${esc(l.name)}</h2>
       <p class="muted">${esc(l.address)}</p>
       <figure class="preview-photo"></figure>
+      ${galleryLink(l)}
       <div class="tags"><span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
         ${l.verified ? '<span class="badge approved">Verified owner</span>' : ''}
         ${l.claimed ? roomsBadge(l, ' open') : '<span class="badge unclaimed">Not yet claimed</span>'}
@@ -402,7 +411,7 @@
     function showPhoto(n) {
       if (!photos.length) {
         $('.d-actions', panel).after(figure);
-        figure.innerHTML = pinIcon + '<span>No listing photos available</span>' +
+        figure.innerHTML = (l.photo_gallery ? '' : pinIcon + '<span>No listing photos available</span>') +
           (l.claimed ? '' : '<button class="link" id="suggestPhoto">Suggest a photo</button>');
         const suggest = $('#suggestPhoto', figure);
         if (suggest) suggest.onclick = async () => {
@@ -914,7 +923,7 @@
     const photos = listingPhotos(l);
     const gallery = photos.length
       ? photos.map(p => `<figure><img src="${esc(p.url)}" alt="${esc(p.alt)}" loading="lazy" referrerpolicy="no-referrer">${p.credit ? `<figcaption>${photoCredit(p)}</figcaption>` : ''}</figure>`).join('')
-      : `<div class="ph">No photos yet</div>`;
+      : l.photo_gallery ? '' : `<div class="ph">No photos yet</div>`;
     // No fixed origin: Google Maps starts from the viewer's own location.
     const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`;
     const osm = `https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=18/${l.lat}/${l.lng}`;
@@ -930,7 +939,8 @@
     return `
       <h2>${esc(l.name)}</h2>
       <p class="muted" style="margin:0 0 12px">${esc(l.address)}</p>
-      <div class="gallery">${gallery}</div>
+      ${gallery ? `<div class="gallery">${gallery}</div>` : ''}
+      ${galleryLink(l)}
       <div class="d-price">${price}${l.price_min != null ? ' <small class="muted" style="font-weight:500;font-size:14px">per month</small>' : ''}</div>
       ${trustHtml(l)}
       ${costHtml(l)}

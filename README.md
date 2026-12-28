@@ -17,7 +17,7 @@ Search near a campus, narrow the results by distance or budget, then choose a pi
 
 These screenshots show the running app with OpenStreetMap listings in Davao. Walking times are estimates. Directions and nearby Street View open in Google Maps where coverage is available.
 
-Select **With photos** and choose a pin to see the gallery. For places without photos, **Suggest a photo** opens the submission form for admin review.
+Select **With photos** and choose a pin. Some galleries open directly in DormFinder. Others link to a dated Google Maps photo or a property's Facebook gallery, which may require sign-in. Photos can be several years old. Confirm current room conditions with the property before booking.
 
 ## Setup
 
@@ -39,6 +39,7 @@ Test accounts (local only, password `password`): `admin@`, `owner@`, `student@do
 - **Photos** – owners upload files or paste image links (e.g. from their own Facebook page). Facebook cannot be scraped (login wall, copyright), so
   photos are added with owner permission. Admins can attach one with `php artisan listings:add-photo <id> <https-url> --credit="Photo: Owner"`.
 - **External photo previews** use publisher-hosted share thumbnails with links to the source. [The curated list](config/place_previews.php) matches each unclaimed listing by OpenStreetMap feature ID. These images may change or become unavailable. They are excluded from owner uploads and disappear when a listing is claimed.
+- **Photo links** open [reviewed galleries](config/place_galleries.php) on their original sites. DormFinder does not copy or rehost Google Maps or Facebook images. Use **Suggest a photo** on unclaimed places to submit a photo you have permission to share for admin review.
 
 ## Claim flow
 
