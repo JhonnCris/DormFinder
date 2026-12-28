@@ -8,10 +8,6 @@ return [
     'way/927099498' => [ // Norma Martinez Boarding House
         'embed' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418365860!5m2!1sen!2sph!6m8!1m7!1s08uQwsiCkO4AUTOfeBfOag!2m2!1d7.105010059484149!2d125.63469296856645!3f269.30365!4f0!5f0.7820865974627469',
     ],
-    'way/406207667' => [ // Divine Savior Dormitory
-        'embed' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418589095!5m2!1sen!2sph!6m8!1m7!1sFOm5i0huwNQvoKj31N2YVg!2m2!1d7.072340976597914!2d125.61608266992509!3f350.01547!4f0!5f0.7820865974627469',
-        'note' => 'Google Maps marks Divine Savior Dormitory as permanently closed and places it about 265 m east of this pin. Check before visiting.',
-    ],
     'way/275371022' => [ // The Crib Ladies Dormitory
         'embed' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418445352!5m2!1sen!2sph!6m8!1m7!1sWMOF-8Ax9_a7Qpxm60ey2Q!2m2!1d7.053393846501291!2d125.59676326292154!3f174.33716!4f0!5f0.7820865974627469',
     ],
@@ -40,10 +36,6 @@ return [
     ],
     'node/1260905517' => [ // St. Luke's Dormitory
         'embed' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418694791!5m2!1sen!2sph!6m8!1m7!1sOwLR2z4xn9zCuBm--1E3AA!2m2!1d7.06932696256591!2d125.608513610877!3f116.5414!4f0!5f0.7820865974627469',
-    ],
-    'node/1256993845' => [ // Chejenlou Dormitory
-        'embed' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418607693!5m2!1sen!2sph!6m8!1m7!1sCDeeg-v4k0xuu3lZKTlGVA!2m2!1d7.066513228932157!2d125.61298829495558!3f97.52955!4f0!5f0.7820865974627469',
-        'note' => 'This view is on Artiaga Street. CHJL Dormitory on Juan Luna Street has a different address.',
     ],
     'node/1252574738' => [ // JML Ladies Dorm
         'embed' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418606576!5m2!1sen!2sph!6m8!1m7!1szm4Gk-7KnLStX0l8dgiaRw!2m2!1d7.080192662457763!2d125.61959835630017!3f225.17581!4f0!5f0.7820865974627469',

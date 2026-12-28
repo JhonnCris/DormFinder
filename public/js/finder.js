@@ -242,16 +242,18 @@
     if (!gallery) return '';
     const link = galleryLink(l);
     const rooms = Object.entries(gallery.facebook_rooms || {});
+    const mixed = gallery.facebook_photo && rooms.length;
+    if (mixed) rooms.unshift(['Building exterior', gallery.facebook_photo]);
     const first = rooms[0]?.[1] || gallery.facebook_photo;
     if (/^\d+$/.test(first)) {
-      const picker = rooms.length ? `<label>Room type<select id="roomPhoto">
+      const picker = rooms.length ? `<label>${mixed ? 'Photo' : 'Room type'}<select id="roomPhoto">
         ${rooms.map(([room, id]) => `<option value="${esc(id)}">${esc(room)}</option>`).join('')}
       </select></label>` : '';
-      const frame = `${picker}<iframe class="facebook-photo" title="${esc(l.name)} room photos on Facebook" loading="lazy"
+      const frame = `${picker}<iframe class="facebook-photo" title="${esc(l.name)} photos on Facebook" loading="lazy"
         width="350" height="${Number(gallery.height)}"
         src="${esc(facebookPhotoUrl(first))}"></iframe>
         <p class="hint">Confirm current rates and availability with the property.</p>`;
-      return (hasPhotos ? `<details class="more-photos"><summary>Room photos from Facebook</summary>${frame}</details>` : frame) + link;
+      return (hasPhotos ? `<details class="more-photos"><summary>Photos from Facebook</summary>${frame}</details>` : frame) + link;
     }
     const street = gallery.street_view ? `<iframe class="street-photo" title="Google Street View near ${esc(l.name)}" loading="lazy"
       src="${esc(gallery.street_view)}" allowfullscreen></iframe>` : '';

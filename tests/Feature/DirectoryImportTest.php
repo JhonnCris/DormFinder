@@ -30,7 +30,10 @@ it('matches the photo filter to unique imported properties with a preview or a g
     foreach (config('place_galleries') as $gallery) {
         expect($gallery['url'])->toMatch('~^https://www\.(google\.com/maps/@|facebook\.com/[\w.]+/photos$)~');
         if (str_contains($gallery['url'], 'facebook.com')) {
-            $posts = $gallery['facebook_rooms'] ?? [$gallery['facebook_photo']];
+            $posts = array_values($gallery['facebook_rooms'] ?? []);
+            if (isset($gallery['facebook_photo'])) {
+                $posts[] = $gallery['facebook_photo'];
+            }
             expect($posts)->not->toBeEmpty()
                 ->and(array_unique($posts))->toHaveCount(count($posts))
                 ->and($gallery['height'])->toBeInt()->toBeGreaterThan(0);

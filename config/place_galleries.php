@@ -9,6 +9,21 @@ $vhila = [
 
 // Keep publisher links as fallbacks. Heights are for public Facebook posts at 350px wide.
 return [
+    'node/1256993845' => [ // Chejenlou Dormitory, Artiaga Street
+        'facebook_photo' => '509072731219135',
+        'facebook_rooms' => ['Bunk beds · archived post' => '3495932937106105'],
+        'height' => 615,
+        'url' => 'https://www.facebook.com/CJLDormitoryDVO/photos',
+        'label' => 'See Chejenlou photos on Facebook',
+        'notice' => 'Chejenlou’s older room post shows a Blue Sapphire sign. Confirm the building and current rent before booking.',
+    ],
+    'way/406207667' => [ // Divine Savior Dormitory, 102 Juan Luna Street
+        'facebook_photo' => '623196923248097',
+        'height' => 535,
+        'url' => 'https://www.facebook.com/divinesaviordorm2016/photos',
+        'label' => 'See Divine Savior photos on Facebook',
+        'notice' => 'Google Maps marks Divine Savior Dormitory as permanently closed and places it about 265 m east of this pin. Check before visiting.',
+    ],
     'way/429008457' => [ // JNNN Boarding House
         'notice' => 'Street View shows the corner of Narra and Molave. Trees partially obscure the building.',
         'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798421261947!6m8!1m7!1sJ6wNr88zXZ2kC6bOP9qhYg!2m2!1d7.090256964297308!2d125.60480433693283!3f291!4f16!5f0.4000000000000002',
