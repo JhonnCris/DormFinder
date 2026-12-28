@@ -9,6 +9,12 @@ $vhila = [
 
 // Keep publisher links as fallbacks. Heights are for public Facebook posts at 350px wide.
 return [
+    'way/927099498' => [ // Norma Martinez Boarding House, 55 Santo Niño Street
+        'street_view' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418365860!5m2!1sen!2sph!6m8!1m7!1s08uQwsiCkO4AUTOfeBfOag!2m2!1d7.105010059484149!2d125.63469296856645!3f250!4f14!5f0.7820865974627469',
+        'url' => 'https://www.google.com/maps/@?api=1&map_action=pano&pano=08uQwsiCkO4AUTOfeBfOag&heading=250&pitch=14',
+        'label' => 'View the exterior on Google Maps',
+        'notice' => 'Street View shows the building at the mapped address on Santo Niño Street. Confirm the boarding house entrance before visiting.',
+    ],
     'node/1256993845' => [ // Chejenlou Dormitory, Artiaga Street
         'facebook_photo' => '509072731219135',
         'facebook_rooms' => ['Bunk beds · archived post' => '3495932937106105'],

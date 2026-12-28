@@ -67,19 +67,32 @@ it('matches the photo filter to unique imported properties with a preview or a g
 it('keeps nearby streets separate from property images and removes them on claim', function () {
     $this->importer->import($this->importer->snapshot());
     $streets = config('nearby_streets');
-    expect(array_intersect_key($streets, config('place_galleries') + config('place_previews')))->toBeEmpty()
-        ->and(Listing::whereIn('osm_id', array_keys($streets))->count())->toBe(count($streets));
+    $streetOnly = array_diff_key($streets, config('place_galleries'), config('place_previews'));
+    expect(Listing::whereIn('osm_id', array_keys($streets))->count())->toBe(count($streets));
     foreach ($streets as $street) {
         expect($street['embed'])->toMatch('~^https://www\.google\.com/maps/embed\?pb=.*!6m8!1m7!1s[\w-]+!2m2!1d~');
     }
 
-    $place = Listing::where('osm_id', array_key_first($streets))->firstOrFail();
+    $place = Listing::where('osm_id', array_key_first($streetOnly))->firstOrFail();
     $uri = '/api/listings/'.$place->id;
     $this->getJson($uri)->assertOk()->assertJsonPath('data.nearby_street.embed', $streets[$place->osm_id]['embed'])
         ->assertJsonPath('data.photo_gallery', null)->assertJsonPath('data.photo_previews', []);
     $this->getJson('/api/listings?with_photos=1&ids[]='.$place->id)->assertOk()->assertJsonPath('meta.total', 0);
     $place->forceFill(['source' => 'owner'])->save();
     $this->getJson($uri)->assertJsonPath('data.nearby_street', null);
+});
+
+it('keeps the Facebook gallery and street panorama independent on a shared pin', function () {
+    $this->importer->import($this->importer->snapshot());
+    $place = Listing::where('osm_id', 'node/1256993845')->firstOrFail();
+    $uri = '/api/listings/'.$place->id;
+    $this->getJson($uri)->assertOk()
+        ->assertJsonPath('data.photo_gallery.facebook_photo', '509072731219135')
+        ->assertJsonPath('data.photo_gallery.facebook_rooms.Bunk beds · archived post', '3495932937106105')
+        ->assertJsonPath('data.nearby_street.embed', config('nearby_streets')[$place->osm_id]['embed']);
+    $this->getJson('/api/listings?with_photos=1&ids[]='.$place->id)->assertOk()->assertJsonPath('meta.total', 1);
+    $place->forceFill(['source' => 'owner'])->save();
+    $this->getJson($uri)->assertJsonPath('data.nearby_street', null)->assertJsonPath('data.photo_gallery', null);
 });
 
 it('only enables Google media on the finder when a browser key is configured', function () {
