@@ -3,6 +3,22 @@
 // Public link previews, keyed by OSM feature rather than a local database ID.
 // Use the publisher's share thumbnail only. Never import these as owner uploads.
 return [
+    'way/229401811' => [ // Dormitory 1 & 2, Loleng's Mountain Spring Resort, Toril
+        [
+            'source' => 'https://www.towerinnmakati.net/resort.html',
+            'credit' => 'Davao Tower Inn',
+            'notice' => 'Resort grounds at Loleng’s Mountain Spring Resort. Ask about Dormitory I or II for group stays.',
+            'alt' => 'Buildings and lawn at Loleng’s Mountain Spring Resort in Toril',
+            'url' => 'https://www.towerinnmakati.net/images/b0002_01_01.jpg',
+        ],
+        [
+            'source' => 'https://www.towerinnmakati.net/resort.html',
+            'credit' => 'Davao Tower Inn',
+            'notice' => 'Loleng’s Mountain Spring Resort grounds.',
+            'alt' => 'Loleng’s Grill sign among flowering bushes on the resort grounds',
+            'url' => 'https://www.towerinnmakati.net/images/a0017_01_01.jpg',
+        ],
+    ],
     'way/274895207' => [ // DMC Caralos Dormitory, Aquino Street, SIR Phase 2
         [
             'source' => 'https://www.trip.com/hotels/davao-hotel-detail-48028255/dmc-caralos-vacation-inn-and-dormitory/',

@@ -9,6 +9,27 @@ $vhila = [
 
 // Keep publisher links as fallbacks. Heights are for public Facebook posts at 350px wide.
 return [
+    'way/429008457' => [ // JNNN Boarding House
+        'notice' => 'Street View shows the corner of Narra and Molave. Trees partially obscure the building.',
+        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798421261947!6m8!1m7!1sJ6wNr88zXZ2kC6bOP9qhYg!2m2!1d7.090256964297308!2d125.60480433693283!3f291!4f16!5f0.4000000000000002',
+        'place_id' => 'ChIJH5fcYQBt-TIRLup-uOKbnoo',
+        'url' => 'https://www.google.com/maps/@?api=1&map_action=pano&pano=J6wNr88zXZ2kC6bOP9qhYg&heading=291&pitch=16',
+        'label' => 'Open Street View in Google Maps',
+    ],
+    'node/1780195539' => [ // Lheyhenchee Dormitory
+        'notice' => 'Google Maps lists Lheyhuche Dormitory about 80 m west of this pin. The view shows the Regina Compound entrance. Confirm the address before visiting.',
+        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798421267827!6m8!1m7!1skdSnsEbZz_hs2deXf2ztaA!2m2!1d7.0884458048012995!2d125.61019094770228!3f35!4f0!5f0.4000000000000002',
+        'place_id' => 'ChIJzZy0z6lt-TIRoeGmb16NrCE',
+        'url' => 'https://www.google.com/maps/@7.0884985,125.6103369,3a,75y,90t/data=!3m8!1e2!3m6!1s5BOXboPPuCSHQk5o3YqjFZDZcJuxsKQi6K-BYBRpsvMM0k-A6f-a5KQ0ZqFcRj0!2e9!3e27!6s%2F%2Flh6.googleusercontent.com%2F5BOXboPPuCSHQk5o3YqjFZDZcJuxsKQi6K-BYBRpsvMM0k-A6f-a5KQ0ZqFcRj0%3Dw152-h86-k-no!7i4096!8i2304',
+        'label' => 'See the dorm sign on Google Maps (Aug 2016)',
+    ],
+    'way/275382429' => [ // St. Bridget's Dormitory
+        'notice' => 'Street View shows the side of the building on Buyayang Street. Google Maps places the dorm about 40 m southeast of this pin. Confirm the entrance.',
+        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798421152202!6m8!1m7!1s2_9AYWQQHvIoot4cYkObgA!2m2!1d7.0779546!2d125.617!3f55.01!4f0!5f0.4000000000000002',
+        'place_id' => 'ChIJS4-8UaJt-TIRAFGeyMGz2G0',
+        'url' => 'https://www.google.com/maps/@?api=1&map_action=pano&pano=2_9AYWQQHvIoot4cYkObgA&heading=55.01',
+        'label' => 'Open Street View in Google Maps',
+    ],
     'node/3339875262' => [ // GreenWindows Hotel, FTC Tower, Mount Apo Street
         'facebook_rooms' => [
             '6-bed dorm' => '1685660693568161',
@@ -110,6 +131,8 @@ return [
     'way/274892206' => $vhila,
     'node/1343137882' => $vhila,
     'node/1274044089' => [ // St. Therese of Lisieux Residence Hall, C. M. Recto Avenue
+        'notice' => 'Street View shows a nearby courtyard off C. M. Recto. The Google Maps pin for the residence hall is about 85 m east of this pin.',
+        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798418156630!6m8!1m7!1s2OeNr1tHIVFG_X4xvZKyGg!2m2!1d7.071090364758121!2d125.61096430828704!3f132.49208!4f0!5f0.7820865974627469',
         'place_id' => 'ChIJN-f9lp1t-TIRCaH4zR-jxhs',
         'url' => 'https://www.google.com/maps/@7.0705679,125.611539,3a,75y,90t/data=!3m8!1e2!3m6!1s7XrZWTKxpO_8P6crPojVbZsnhy0blceX_QiyyGnle2rvNRAt6PJVYYX8ePCiCNOcwA!2e9!3e27!6s%2F%2Flh3.googleusercontent.com%2F7XrZWTKxpO_8P6crPojVbZsnhy0blceX_QiyyGnle2rvNRAt6PJVYYX8ePCiCNOcwA%3Dw152-h86-k-no!7i4096!8i2304',
         'label' => 'View photo on Google Maps (Sep 2016)',
@@ -196,6 +219,9 @@ return [
         'label' => 'View photo on Google Maps (Sep 2016)',
     ],
     'node/10121055718' => [ // Diaz Boarding House
+        'notice' => 'Street View shows the turn from Daang Patnubay into F. Dagohoy Street. See the linked photo for the boarding house gate.',
+        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798418253879!6m8!1m7!1serS8TQxIgRuqMH4vEIAkBA!2m2!1d7.058011141605744!2d125.60095944621129!3f294.39096!4f0!5f0.7820865974627469',
+        'place_id' => 'ChIJNYMIf0Rz-TIRaC_oCgOZx8c',
         'url' => 'https://www.google.com/maps/@7.058045,125.6008842,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICO0-r9Aw!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wht-1t9SKJliR_0RqttVmF5L5UvRGESm0m88SxtnR3o2NgaopKE8GulR5TIH3iDuCed4accbwyYbioadnsz8QUOs0lxXcp0gnjJDePH8rtM8iN6JWECO_vchocGAMTBDVjRqzro%3Dw152-h86-k-no!7i1243!8i700',
         'label' => 'View photo on Google Maps (Jun 2022)',
     ],
@@ -215,6 +241,7 @@ return [
         'label' => 'View photo on Google Maps (Sep 2016)',
     ],
     'way/178609623' => [ // Diamond Dormitel 89
+        'place_id' => 'ChIJ-ZkEt1IN-TIRH5w3Cx1N2Ng',
         'url' => 'https://www.google.com/maps/@7.0546444,125.5652493,3a,75y,90t/data=!3m8!1e2!3m6!1s5DGq9oU62Zl6-LGhGjcxVJuTMFuYNKSu14Q9TdtLChpM-4HOKUg3BhmQH-M-Ksg!2e9!3e27!6s%2F%2Flh5.googleusercontent.com%2F5DGq9oU62Zl6-LGhGjcxVJuTMFuYNKSu14Q9TdtLChpM-4HOKUg3BhmQH-M-Ksg%3Dw152-h86-k-no!7i4096!8i2304',
         'label' => 'View photo on Google Maps (Oct 2016)',
     ],
@@ -230,6 +257,9 @@ return [
         'label' => 'View photo on Google Maps (Sep 2016)',
     ],
     'node/13255417517' => [ // AMJ Dormitel
+        'notice' => 'Street View shows Maya Street near number 28. The linked photo shows the dorm corridor.',
+        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798421422047!6m8!1m7!1synoA97bAG_f_wmD58uQu4g!2m2!1d7.054221129309861!2d125.60033261974667!3f105!4f0!5f0.4000000000000002',
+        'place_id' => 'ChIJGS_9-Chz-TIRFDAExSzLrtU',
         'url' => 'https://www.google.com/maps/@7.0542318,125.6003752,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICdqKeSEw!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WgYOGyEVuq3_GW6DTQmZleoMcbbnByikdeen2_2KOfDRO7nyPfpkaKmmkzrGCyiwrTo-AktDuPxx_MrXRFmE4OE5VhRtJyt8Vb8vx8TGcdFZ4YwOZG_RRbginY4WdTx8JgKEeQY%3Dw114-h86-k-no!7i8000!8i6000',
         'label' => 'View photo on Google Maps (Feb 2024)',
     ],
