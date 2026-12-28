@@ -3,6 +3,15 @@
 // Public link previews, keyed by OSM feature rather than a local database ID.
 // Use the publisher's share thumbnail only. Never import these as owner uploads.
 return [
+    'way/274895207' => [ // DMC Caralos Dormitory, Aquino Street, SIR Phase 2
+        [
+            'source' => 'https://www.trip.com/hotels/davao-hotel-detail-48028255/dmc-caralos-vacation-inn-and-dormitory/',
+            'credit' => 'DM Caralos Inn on Trip.com',
+            'notice' => 'The inn lists 49 Aquino Street, about 55 m from this pin. Confirm the entrance and room type before visiting.',
+            'alt' => 'Private room with a double bed at DM Caralos Inn on Aquino Street',
+            'url' => 'https://ak-d.tripcdn.com/images/0222e12000k2ldmrrF9CD_R_960_660_R5_D.jpg',
+        ],
+    ],
     'node/1252307826' => [ // Toril Community Cooperative, Bayanihan Street
         [
             'source' => 'https://www.oyorooms.com/ph/57369/',

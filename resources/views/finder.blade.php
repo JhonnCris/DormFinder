@@ -122,5 +122,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/finder.js') }}"></script>
+<script src="{{ asset('js/finder.js') }}" @if(config('services.google_maps.browser_key')) data-google-maps-key="{{ config('services.google_maps.browser_key') }}" @endif></script>
 @endpush

@@ -158,6 +158,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--gulf);outline:none;bo
 .preview-photo #suggestPhoto{min-height:40px}
 .photo-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:600 14px var(--font-body);color:var(--gulf);text-underline-offset:3px}
 .photo-link svg{flex:none}
+.facebook-photo{display:block;max-width:100%;border:0;margin:12px auto 0}
+.street-photo{display:block;width:100%;height:clamp(210px,30dvh,290px);border:0;border-radius:8px;margin:12px 0 8px}
+.more-photos summary{cursor:pointer;color:var(--gulf);padding:12px 0;font-weight:600}
+#preview gmp-place-details-compact:not(:defined){display:none}
+#preview gmp-place-details-compact:defined{display:block;max-width:100%;margin:12px auto}
 #preview .photo-link,#detailBody .photo-link{padding:8px 12px;background:var(--mist);border-radius:8px}
 .preview-photo figcaption button{min-height:44px}
 .preview-photo figcaption:empty{display:none}

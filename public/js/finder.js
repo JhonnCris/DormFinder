@@ -3,6 +3,7 @@
   const C = App.cfg;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = App.esc;
+  const mapsKey = document.currentScript.dataset.googleMapsKey;
 
   const state = {
     f: { q: '', type: '', gender: '', min_price: '', max_price: '', amenities: [], ids: [], sort: 'newest', available: false, priced: false, near: null, radius: 3, bbox: null },
@@ -190,15 +191,58 @@
 
   function photoCredit(photo) {
     return photo.source
-      ? `<a href="${esc(photo.source)}" target="_blank" rel="noopener noreferrer">Photo from ${esc(photo.credit)}</a>`
+      ? `<a href="${esc(photo.source)}" target="_blank" rel="noopener noreferrer">Photo from ${esc(photo.credit)}</a>
+        ${photo.notice ? `<span class="trust warn">${esc(photo.notice)}</span>` : ''}`
       : esc(photo.credit);
   }
 
-  function galleryLink(l) {
+  function galleryLink(l, inList = false) {
     const gallery = l.photo_gallery;
     if (!gallery) return '';
+    if (inList && (gallery.street_view || gallery.facebook_photo || (mapsKey && gallery.place_id))) {
+      return `<button type="button" class="link photo-link">${cameraIcon}${gallery.street_view ? 'Preview Street View' : 'Preview photos'}</button>`;
+    }
     return `<a class="photo-link" href="${esc(gallery.url)}" target="_blank" rel="noopener noreferrer">${cameraIcon}${esc(gallery.label)}</a>
       ${gallery.notice ? `<p class="trust warn">${esc(gallery.notice)}</p>` : ''}`;
+  }
+
+  // Load third-party media only for the selected pin. Keep the source link if embeds are blocked.
+  function galleryPreview(l, hasPhotos) {
+    const gallery = l.photo_gallery;
+    if (!gallery) return '';
+    const link = galleryLink(l);
+    if (/^\d+$/.test(gallery.facebook_photo)) {
+      const post = encodeURIComponent(`https://www.facebook.com/photo/?fbid=${gallery.facebook_photo}`);
+      const frame = `<iframe class="facebook-photo" title="${esc(l.name)} on Facebook" loading="lazy"
+        width="350" height="${Number(gallery.height)}"
+        src="https://www.facebook.com/plugins/post.php?href=${post}&amp;show_text=false&amp;width=350"></iframe>
+        <p class="hint">Older post. Confirm current rates and availability with the property.</p>`;
+      return (hasPhotos ? `<details class="more-photos"><summary>More photos from Facebook</summary>${frame}</details>` : frame) + link;
+    }
+    if (gallery.street_view && !(mapsKey && gallery.place_id)) {
+      return `<iframe class="street-photo" title="Google Street View near ${esc(l.name)}" loading="lazy"
+        src="${esc(gallery.street_view)}" allowfullscreen></iframe>${link}`;
+    }
+    if (!mapsKey || !gallery.place_id) return link;
+    return `<gmp-place-details-compact orientation="vertical">
+      <gmp-place-details-place-request place="${esc(gallery.place_id)}"></gmp-place-details-place-request>
+      <gmp-place-name></gmp-place-name>
+      <gmp-place-media lightbox-preferred></gmp-place-media>
+      <gmp-place-attribution light-scheme-color="gray" dark-scheme-color="white"></gmp-place-attribution>
+    </gmp-place-details-compact>${link}`;
+  }
+
+  function loadPlaceMedia(widget) {
+    if (!widget) return;
+    widget.addEventListener('gmp-error', () => widget.remove(), { once: true });
+    if ($('#placesSdk')) return;
+    const script = document.createElement('script');
+    script.id = 'placesSdk';
+    script.async = true;
+    window.initDormPlaces = () => google.maps.importLibrary('places');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(mapsKey)}&v=weekly&loading=async&callback=initDormPlaces`;
+    script.onerror = () => script.remove();
+    document.head.append(script);
   }
 
   function cardHtml(l) {
@@ -216,7 +260,7 @@
           <h2><button class="place-title">${esc(l.name)}</button>${state.favs.has(l.id) ? ' <small>Saved</small>' : ''}</h2>
           <div class="facts">${esc(l.address)}</div>
           ${photo?.source ? `<small>${photoCredit(photo)}</small>` : ''}
-          ${!photo ? galleryLink(l) : ''}
+          ${!photo ? galleryLink(l, true) : ''}
           <p class="price">${price}${l.price_min != null ? ' <small>per month</small>' : ''}</p>
           <div class="facts">
             <span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
@@ -342,6 +386,7 @@
     selectedId = null;
     $('#placePicker').value = '';
     $('#preview').hidden = true;
+    $('#preview').replaceChildren();
     $('#results').hidden = false;
     showPanel(true);
     pinElement(id)?.classList.remove('selected');
@@ -387,7 +432,7 @@
       <h2>${esc(l.name)}</h2>
       <p class="muted">${esc(l.address)}</p>
       <figure class="preview-photo"></figure>
-      ${galleryLink(l)}
+      ${galleryPreview(l, photos.length)}
       <div class="tags"><span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
         ${l.verified ? '<span class="badge approved">Verified owner</span>' : ''}
         ${l.claimed ? roomsBadge(l, ' open') : '<span class="badge unclaimed">Not yet claimed</span>'}
@@ -398,11 +443,12 @@
         <a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${coords}">Directions</a>
       </div>
       ${campus ? `<p class="campus">${esc(campus.name)}<br>Estimated walk of ${trip(l, campus).walk} minutes</p>` : ''}
-      <a class="link" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coords}" target="_blank" rel="noopener noreferrer">Explore nearby Street View</a>
-      <p class="hint">Google Maps may show a nearby street. Coverage varies.</p>
+      ${l.photo_gallery?.street_view ? '' : `<a class="link" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coords}" target="_blank" rel="noopener noreferrer">Explore nearby Street View</a>
+      <p class="hint">Google Maps may show a nearby street. Coverage varies.</p>`}
       ${trustHtml(l)}
       ${l.claimed && l.description ? `<p>${esc(l.description)}</p>` : ''}
       ${l.amenities.length ? `<p>${l.amenities.map(a => esc(a.name)).join(', ')}</p>` : ''}`;
+    loadPlaceMedia($('gmp-place-details-compact', panel));
     $('#backToList').onclick = backToList;
     $('#prevPlace').onclick = () => previewPlace(items[index - 1].id);
     $('#nextPlace').onclick = () => previewPlace(items[index + 1].id);

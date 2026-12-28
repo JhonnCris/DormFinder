@@ -29,7 +29,31 @@ it('matches the photo filter to unique imported properties with a preview or a g
 
     foreach (config('place_galleries') as $gallery) {
         expect($gallery['url'])->toMatch('~^https://www\.(google\.com/maps/@|facebook\.com/[\w.]+/photos$)~');
+        if (str_contains($gallery['url'], 'facebook.com')) {
+            expect($gallery['facebook_photo'])->toMatch('/^\d+$/')
+                ->and($gallery['height'])->toBeInt()->toBeGreaterThan(0);
+        }
+        if (isset($gallery['street_view'])) {
+            expect($gallery['street_view'])->toStartWith('https://www.google.com/maps/embed?pb=')
+                ->toContain('!6m8!1m7!1s');
+        }
+        if (isset($gallery['place_id'])) {
+            expect($gallery['url'])->toStartWith('https://www.google.com/maps/')
+                ->and($gallery['place_id'])->toMatch('/^ChIJ[\w-]+$/');
+        }
     }
+});
+
+it('only enables Google media on the finder when a browser key is configured', function () {
+    config(['services.google_maps.browser_key' => null]);
+    $page = $this->get('/')->assertOk()->assertDontSee('data-google-maps-key');
+    expect($page->headers->get('Content-Security-Policy'))
+        ->toContain('https://www.facebook.com')->not->toContain('maps.googleapis.com');
+
+    config(['services.google_maps.browser_key' => 'test-browser-key']);
+    $page = $this->get('/')->assertOk()->assertSee('data-google-maps-key="test-browser-key"', false);
+    expect($page->headers->get('Content-Security-Policy'))
+        ->toContain('https://maps.googleapis.com')->toContain('https://places.googleapis.com');
 });
 
 it('is idempotent', function () {

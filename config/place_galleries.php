@@ -1,21 +1,59 @@
 <?php
 
-// Link to the publisher's photo viewer. These are not direct image URLs.
+// The building and the business node share the same signed entrance on C. M. Recto.
+$vhila = [
+    'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798417107813!6m8!1m7!1s4RQrnILt5SZSRSHqMBsowg!2m2!1d7.0686335!2d125.6111103!3f154.82!4f0!5f0.7820865974627469',
+    'url' => 'https://www.google.com/maps/@?api=1&map_action=pano&pano=4RQrnILt5SZSRSHqMBsowg&heading=154.82',
+    'label' => 'Open Street View in Google Maps',
+];
+
+// Keep publisher links as fallbacks. Heights are for public Facebook posts at 350px wide.
 return [
+    'node/2344261028' => [ // Nikkie's Dormitory, Aurora Quezon Street
+        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798417355947!6m8!1m7!1swTsvQA5BbFWBw54oLoYkUA!2m2!1d7.0660384!2d125.6143859!3f292.24!4f0!5f0.7820865974627469',
+        'place_id' => 'ChIJqQXjboNt-TIRsZkvFP52-D4',
+        'url' => 'https://www.google.com/maps/@7.0674946,125.6161115,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICkvZ_Tag!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wgh_ZQzxqPoEI0bGlXD7kA5Fmo2UegNVVsnmWjYneSg6pbyboI1V4RBSXI5Ck3RZZV4_-vjlw4Ja32uNCjvyStME_-sd7u02xjXCuH0z_42927UMDntXeLVh0w5rkVilZAITpGu%3Dw86-h152-k-no!7i2322!8i4128',
+        'label' => 'View photo on Google Maps (May 2019)',
+    ],
+    'node/1240465366' => [ // Clyde's Dormitory
+        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798417363143!6m8!1m7!1sbbgjU4yNmpnREaz-oGHrlw!2m2!1d7.0769108!2d125.6191429!3f348.42!4f-3.3100000000000023!5f0.7820865974627469',
+        'url' => 'https://www.google.com/maps/@?api=1&map_action=pano&pano=bbgjU4yNmpnREaz-oGHrlw&heading=348.42',
+        'label' => 'Open Street View in Google Maps',
+    ],
+    'way/274892206' => $vhila,
+    'node/1343137882' => $vhila,
+    'node/1274044089' => [ // St. Therese of Lisieux Residence Hall, C. M. Recto Avenue
+        'place_id' => 'ChIJN-f9lp1t-TIRCaH4zR-jxhs',
+        'url' => 'https://www.google.com/maps/@7.0705679,125.611539,3a,75y,90t/data=!3m8!1e2!3m6!1s7XrZWTKxpO_8P6crPojVbZsnhy0blceX_QiyyGnle2rvNRAt6PJVYYX8ePCiCNOcwA!2e9!3e27!6s%2F%2Flh3.googleusercontent.com%2F7XrZWTKxpO_8P6crPojVbZsnhy0blceX_QiyyGnle2rvNRAt6PJVYYX8ePCiCNOcwA%3Dw152-h86-k-no!7i4096!8i2304',
+        'label' => 'View photo on Google Maps (Sep 2016)',
+    ],
+    'way/711231993' => [ // Indian Dormitory Tower
+        'place_id' => 'ChIJSWpZEABt-TIRba_QIA97_Fc',
+        'url' => 'https://www.google.com/maps/@7.0898856,125.6078913,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhBzNV-9KU-oq8nxZjIfFrhu!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WjNnOYLczCtfe1nrGRPtV7OEcX2RpmhJW_VKhDYhpBAlAOqL8jmj6N1SbMXZUWhqqM8m7dwvS78GwyFpgmxPVlk7qYt-pChwExjJmHtNMg2gR0H_zcEuE6Lvb-PmF5WXWs4omkvGQyeg8k4%3Dw145-h86-k-no!7i2560!8i1517',
+        'label' => 'See Zenith Tower (DMEMS) on Google Maps (Jun 2026)',
+    ],
     'way/406212556' => [ // Hotel Efemela, Vinzon Street
+        'facebook_photo' => '269819551816875',
+        'height' => 545,
         'url' => 'https://www.facebook.com/hotelefemela/photos',
         'label' => 'See photos on Facebook',
     ],
     'node/1252307826' => [ // TCC Condo-Hostel, Toril
+        'facebook_photo' => '848679566961479',
+        'height' => 306,
         'url' => 'https://www.facebook.com/oyo192tcccondohostel/photos',
         'label' => 'See photos on Facebook',
         'notice' => 'The map pins for TCC differ by about 790 m. Confirm the entrance on Bayanihan Street with the property before visiting.',
     ],
     'way/503895336' => [ // MyPlace Dormitel, Veloso Street
+        'facebook_photo' => '234202830461874',
+        'height' => 388,
         'url' => 'https://www.facebook.com/MyPlaceDormitel/photos',
         'label' => 'See photos on Facebook',
     ],
     'node/12880916443' => [ // 100 Roxas Avenue
+        'facebook_photo' => '1596573757343896',
+        'height' => 590,
         'url' => 'https://www.facebook.com/100RoxasAvenue/photos',
         'label' => 'See photos on Facebook',
     ],
@@ -28,6 +66,7 @@ return [
         'label' => 'View photo on Google Maps (Oct 2016)',
     ],
     'way/543520041' => [ // Arkiville Boarding House
+        'place_id' => 'ChIJtWO2PxgS-TIR7WS_ZTJbGvI',
         'url' => 'https://www.google.com/maps/@7.086145,125.4882568,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICMvKDXwQE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wgmvq3MNV1gRlteMr6IJaQWGqcbzOTmi0yNQycr4d5CM2m0JGA9asWAio5LQ6u4jztnDK2Nu2cdMy1S8vK39NOjyhg3jmgZLso217k3LIlFCQWQUEcf4ZjYjyOaeJIUWD2nFSh6Rg%3Dw152-h86-k-no!7i1920!8i1080',
         'label' => 'View photo on Google Maps (Nov 2019)',
     ],
@@ -40,6 +79,7 @@ return [
         'label' => 'View photo on Google Maps (Nov 2017)',
     ],
     'way/466560026' => [ // Charlotte Dormitel
+        'place_id' => 'ChIJPdpdYptt-TIRYlmz1h6_Vv8',
         'url' => 'https://www.google.com/maps/@7.0688105,125.6151272,3a,75y,90t/data=!3m8!1e2!3m6!1st2a8xCMfOrjz5LTCHnUlfmI7iBM7VHc8Fyzn7b3RKZSj4j5NMlsOGOIXWI8IoYlJ7w!2e9!3e27!6s%2F%2Flh3.googleusercontent.com%2Ft2a8xCMfOrjz5LTCHnUlfmI7iBM7VHc8Fyzn7b3RKZSj4j5NMlsOGOIXWI8IoYlJ7w%3Dw152-h86-k-no!7i4096!8i2304',
         'label' => 'View photo on Google Maps (Sep 2016)',
     ],
@@ -52,6 +92,7 @@ return [
         'label' => 'View photo on Google Maps (Jan 2021)',
     ],
     'node/11747088289' => [ // Sacred Heart of Jesus Dormitory
+        'place_id' => 'ChIJASlAcqVt-TIRwuLfmIZx3E0',
         'url' => 'https://www.google.com/maps/@7.0841915,125.6183496,3a,75y,90t/data=!3m8!1e2!3m6!1sKkjdZNQmE3p-uysUJdPt10x4yftnIsuCYsr5ncBMFZeCjlbD6s7d7NobkIGid4m8!2e9!3e27!6s%2F%2Flh6.googleusercontent.com%2FKkjdZNQmE3p-uysUJdPt10x4yftnIsuCYsr5ncBMFZeCjlbD6s7d7NobkIGid4m8%3Dw152-h86-k-no!7i4096!8i2304',
         'label' => 'View photo on Google Maps (Sep 2016)',
     ],
@@ -80,6 +121,7 @@ return [
         'label' => 'View photo on Google Maps (Sep 2016)',
     ],
     'way/139536774' => [ // AAA Dormitel
+        'place_id' => 'ChIJaQ7ETpht-TIRg6dN55fMLUU',
         'url' => 'https://www.google.com/maps/@7.0741837,125.6187134,3a,75y,90t/data=!3m8!1e2!3m6!1s5qRV7Gcqu8-t2h6ZJUNGrEAcUWwMSGKyS4HMQ2ZkSZKFeE59ou32HLU_VpwRox5S!2e9!3e27!6s%2F%2Flh4.googleusercontent.com%2F5qRV7Gcqu8-t2h6ZJUNGrEAcUWwMSGKyS4HMQ2ZkSZKFeE59ou32HLU_VpwRox5S%3Dw152-h86-k-no!7i4096!8i2304',
         'label' => 'View photo on Google Maps (Sep 2016)',
     ],
@@ -136,6 +178,7 @@ return [
         'label' => 'View photo on Google Maps (Sep 2017)',
     ],
     'node/1247183759' => [ // Shade Jade Dorm
+        'place_id' => 'ChIJA1ilQaBt-TIRwatgN2uHOYQ',
         'url' => 'https://www.google.com/maps/@7.0782496,125.6109009,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIDGs5nPpQE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wjuq1JOZjykMhpG7XjsloHu2FdwUkjmjJjSMatesjDEolF_NbKJ_yNKEPRUnwT5lqcpMSLPblx2bAZxV4j5nFr3A8MaUnNuULa2sfq5HTf0IMh0nGtE4M5_JlbbUX4U3HgpnmFGvA%3Dw86-h186-k-no!7i1840!8i4000',
         'label' => 'View photo on Google Maps (Dec 2021)',
     ],
@@ -144,30 +187,37 @@ return [
         'label' => 'View photo on Google Maps (Mar 2018)',
     ],
     'node/1240857047' => [ // Carl's Ladies Dormitory
+        'place_id' => 'ChIJt02gxKNt-TIRieO7fj6qvX4',
         'url' => 'https://www.google.com/maps/@7.0794031,125.6158564,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIDju-SU1gE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wg2lOx5zLbdRUbE4fEl8IClINqS7QqRfi7Uj4Wc53DullvNy-dbfU44u07S2vovZvILCLSIVV-QPOiJh3VOTCfNxlSGn7Z16V0_1eGeIao26GGss-34BM1BrU28hR4Q6VZ9Z4_u%3Dw86-h114-k-no!7i4284!8i5712',
         'label' => 'View photo on Google Maps (May 2024)',
     ],
     'way/542686876' => [ // APP UPAD Dormitory
+        'place_id' => 'ChIJ92peCz4S-TIR5LwQ_sdvTbI',
         'url' => 'https://www.google.com/maps/@7.0878654,125.4949003,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIDV7KiMiwE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WigqWhsbs3GXPpWHEcVuGL-9LEEudpoEdz9s0iFzJN8ehSP1uk4uqDjDImCRw8EIM7DoxvQCTJEDPktiZ-gCTAGTYydWHQ9X2-JIBCwH53n7LiJ6HbBqNJV1TOFhsAjpwJvjvZK%3Dw114-h86-k-no!7i4000!8i3000',
         'label' => 'View photo on Google Maps (Dec 2023)',
     ],
     'node/13294532637' => [ // Sampaguita Dormitel
+        'place_id' => 'ChIJ-5ERzTep-TIR6GrlX4d5vq0',
         'url' => 'https://www.google.com/maps/@6.9304727,125.3358262,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIDe5emhJw!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wh3jcttNfAsjcx3EWcDjCYXeijYKf9AKkVrue9woCj3NDApUhLW3N0SO1YTTXo3gGC0vSxWcbZHMzHrOuzRmd3AMMfPLi4VRUZga8gW_JA-L3WCBC1PkZuCDd66CxVLHihJOpyJ%3Dw86-h190-k-no!7i1816!8i4032',
         'label' => 'View photo on Google Maps (Oct 2022)',
     ],
     'node/8226429919' => [ // DMEMS Dormitory
+        'place_id' => 'ChIJ-6C-up5t-TIRjbRFUNzJJCQ',
         'url' => 'https://www.google.com/maps/@7.0725663,125.6142677,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIDE2f-7xgE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WjfR6Wv5qHdf6hTaC1z0TEea9HVyrUXm3CYf1gh1bke9GwgSyhYBZqjZJfaZi5QEmbDKAJ3UjQuizmGE4xQVvNGNKEkVvFAlbvU43MkqWzq6AWOf6v9prgIKOhmDDvel7BaNNV6Og%3Dw86-h114-k-no!7i3120!8i4160',
         'label' => 'View photo on Google Maps (Jun 2019)',
     ],
     'node/1237294873' => [ // The Housemates Dormitory & Inn
+        'place_id' => 'ChIJCz42QD9s-TIRadwQANehwi0',
         'url' => 'https://www.google.com/maps/@7.1071814,125.6326607,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICp-9rNIA!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WjFT7oN7S2k1wKkz-vU9IZMOlXgoxVK0Nr1IXAhe6zPBqZrVz3UlkGjf1KxdXy9VSHy56amx5v1iiOl4Ul3nChhOY3DX7TPGQBTpoScTm6VOX6P6n7FHyoyWHz0j3M6B1rwaZfn%3Dw86-h114-k-no!7i3024!8i4032',
         'label' => 'View photo on Google Maps (Aug 2023)',
     ],
     'node/1226715475' => [ // Casa Lestary Coed Dormitory
+        'place_id' => 'ChIJ45Ofol1t-TIR1S0Bm2GHpb0',
         'url' => 'https://www.google.com/maps/@7.0673264,125.6167137,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhAUXIPmhOxjPDc1qGNoGBqN!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WhAVXPHGEakn1yX6aBz4A_VEWZT0qBBiaHV7qVtb0KzADTiCPFqqfHYSXRwKK8CKdpq5QOiJxNLQEpyTf0MO5TVlMScF2zNX6_7gdWuaBqIH6w2Ijx-HW4P7YC1ZIpa1a8U_AtQKEF_4HqM%3Dw114-h86-k-no!7i2048!8i1536',
         'label' => 'View photo on Google Maps (Jan 2026)',
     ],
     'way/406214330' => [ // Last Casitas Inn & Dormitory
+        'place_id' => 'ChIJfbXOeaZt-TIRmUvnNraykiw',
         'url' => 'https://www.google.com/maps/@7.0834722,125.6146368,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIDRmtOvSA!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wj9gdCdAMWmr5Y68c_KGuTX38XMeZjh0n6neWaDMEEadx5Yvyj1MEsWkPw1IjA-qDL3dVaTMcFquKvXagRx068n7jeDDrP8YQWz7NtS2BsxFP4aDtj81_fB7a2lwl-cTzNw5GQ%3Dw86-h114-k-no!7i3072!8i4080',
         'label' => 'View photo on Google Maps (Apr 2023)',
     ],
