@@ -35,7 +35,12 @@ it('matches the photo filter to unique imported properties with a preview or a g
         }
         if (isset($gallery['street_view'])) {
             expect($gallery['street_view'])->toStartWith('https://www.google.com/maps/embed?pb=')
-                ->toContain('!6m8!1m7!1s');
+                ->toMatch('/!6m8!1m7!1s[\w-]+!2m2!1d[\d.]+!2d[\d.]+!3f[\d.]+!4f/')
+                ->not->toContain('!4f-90!');
+            if (str_contains($gallery['url'], 'map_action=pano')) {
+                parse_str(parse_url($gallery['url'], PHP_URL_QUERY), $params);
+                expect($gallery['street_view'])->toContain('!1s'.$params['pano'].'!');
+            }
         }
         if (isset($gallery['place_id'])) {
             expect($gallery['url'])->toStartWith('https://www.google.com/maps/')

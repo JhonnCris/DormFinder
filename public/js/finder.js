@@ -196,14 +196,19 @@
       : esc(photo.credit);
   }
 
+  function galleryNotice(l) {
+    const notice = l.photo_gallery?.notice;
+    return notice ? `<p class="trust warn">${esc(notice)}</p>` : '';
+  }
+
   function galleryLink(l, inList = false) {
     const gallery = l.photo_gallery;
     if (!gallery) return '';
-    if (inList && (gallery.street_view || gallery.facebook_photo || (mapsKey && gallery.place_id))) {
-      return `<button type="button" class="link photo-link">${cameraIcon}${gallery.street_view ? 'Preview Street View' : 'Preview photos'}</button>`;
+    const placePhotos = mapsKey && gallery.place_id;
+    if (inList && (gallery.street_view || gallery.facebook_photo || placePhotos)) {
+      return `<button type="button" class="link photo-link">${cameraIcon}${gallery.street_view && !placePhotos ? 'Preview Street View' : 'Preview photos'}</button>`;
     }
-    return `<a class="photo-link" href="${esc(gallery.url)}" target="_blank" rel="noopener noreferrer">${cameraIcon}${esc(gallery.label)}</a>
-      ${gallery.notice ? `<p class="trust warn">${esc(gallery.notice)}</p>` : ''}`;
+    return `<a class="photo-link" href="${esc(gallery.url)}" target="_blank" rel="noopener noreferrer">${cameraIcon}${esc(gallery.label)}</a>`;
   }
 
   // Load third-party media only for the selected pin. Keep the source link if embeds are blocked.
@@ -219,17 +224,16 @@
         <p class="hint">Older post. Confirm current rates and availability with the property.</p>`;
       return (hasPhotos ? `<details class="more-photos"><summary>More photos from Facebook</summary>${frame}</details>` : frame) + link;
     }
-    if (gallery.street_view && !(mapsKey && gallery.place_id)) {
-      return `<iframe class="street-photo" title="Google Street View near ${esc(l.name)}" loading="lazy"
-        src="${esc(gallery.street_view)}" allowfullscreen></iframe>${link}`;
-    }
-    if (!mapsKey || !gallery.place_id) return link;
+    const street = gallery.street_view ? `<iframe class="street-photo" title="Google Street View near ${esc(l.name)}" loading="lazy"
+      src="${esc(gallery.street_view)}" allowfullscreen></iframe>` : '';
+    if (!mapsKey || !gallery.place_id) return street + link;
     return `<gmp-place-details-compact orientation="vertical">
       <gmp-place-details-place-request place="${esc(gallery.place_id)}"></gmp-place-details-place-request>
       <gmp-place-name></gmp-place-name>
       <gmp-place-media lightbox-preferred></gmp-place-media>
       <gmp-place-attribution light-scheme-color="gray" dark-scheme-color="white"></gmp-place-attribution>
-    </gmp-place-details-compact>${link}`;
+    </gmp-place-details-compact>
+    ${street ? `<details class="more-photos"><summary>Explore Street View</summary>${street}</details>` : ''}${link}`;
   }
 
   function loadPlaceMedia(widget) {
@@ -260,6 +264,7 @@
           <h2><button class="place-title">${esc(l.name)}</button>${state.favs.has(l.id) ? ' <small>Saved</small>' : ''}</h2>
           <div class="facts">${esc(l.address)}</div>
           ${photo?.source ? `<small>${photoCredit(photo)}</small>` : ''}
+          ${galleryNotice(l)}
           ${!photo ? galleryLink(l, true) : ''}
           <p class="price">${price}${l.price_min != null ? ' <small>per month</small>' : ''}</p>
           <div class="facts">
@@ -431,6 +436,7 @@
       </div>
       <h2>${esc(l.name)}</h2>
       <p class="muted">${esc(l.address)}</p>
+      ${galleryNotice(l)}
       <figure class="preview-photo"></figure>
       ${galleryPreview(l, photos.length)}
       <div class="tags"><span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
@@ -985,6 +991,7 @@
     return `
       <h2>${esc(l.name)}</h2>
       <p class="muted" style="margin:0 0 12px">${esc(l.address)}</p>
+      ${galleryNotice(l)}
       ${gallery ? `<div class="gallery">${gallery}</div>` : ''}
       ${galleryLink(l)}
       <div class="d-price">${price}${l.price_min != null ? ' <small class="muted" style="font-weight:500;font-size:14px">per month</small>' : ''}</div>
