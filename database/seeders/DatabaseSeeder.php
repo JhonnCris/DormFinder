@@ -9,14 +9,15 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // A Render cold start must not reimport places over a moderated directory.
+        $importer = app(OsmDormImporter::class);
+        // Apply reviewed closures without reimporting the whole directory on each Render restart.
         if (app()->environment('production') && \App\Models\Listing::exists()) {
+            $importer->archiveClosures();
             return;
         }
 
         $this->call(AmenitySeeder::class);
 
-        $importer = app(OsmDormImporter::class);
         $importer->import($importer->snapshot());
 
         if (app()->environment('local')) {

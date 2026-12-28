@@ -38,9 +38,20 @@ class OsmDormImporter
         return json_decode(file_get_contents(base_path(self::SNAPSHOT)), true)['elements'] ?? [];
     }
 
-    /** @return array{created:int, updated:int, skipped:int} */
+    /** Keep reviews and history while withdrawing closed imports from public access. */
+    public function archiveClosures(): void
+    {
+        $changed = Listing::where('source', 'osm')->where('status', 'approved')
+            ->whereIn('osm_id', config('davao.closed_osm_ids'))
+            ->update(['status' => 'closed']);
+
+        if ($changed) Listing::flushCache();
+    }
+
+    /** @return array{created:int, updated:int, skipped:int, removed:int} */
     public function import(array $elements): array
     {
+        $this->archiveClosures();
         $owner = User::firstOrCreate(
             ['email' => 'directory@dormfinder.local'],
             ['name' => 'Dorm Finder Directory', 'password' => Str::random(40), 'role' => 'admin']
@@ -51,6 +62,10 @@ class OsmDormImporter
 
         foreach ($this->dedupe(array_filter(array_map(fn ($el) => $this->transform($el), $elements))) as $row) {
             $seen[] = $row['osm_id'];
+            if (in_array($row['osm_id'], config('davao.closed_osm_ids'), true)) {
+                $stats['skipped']++;
+                continue;
+            }
 
             $listing = Listing::firstOrNew(['osm_id' => $row['osm_id']]);
             $isNew = ! $listing->exists;
@@ -65,7 +80,7 @@ class OsmDormImporter
 
         // Drop unclaimed entries that vanished from OpenStreetMap or were merged as duplicates.
         if ($seen) {
-            $stale = Listing::where('source', 'osm')->whereNotIn('osm_id', $seen)->get();
+            $stale = Listing::where('source', 'osm')->where('status', '!=', 'closed')->whereNotIn('osm_id', $seen)->get();
             $stats['removed'] = $stale->count();
             $stale->each->delete();
         }

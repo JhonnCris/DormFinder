@@ -11,7 +11,7 @@ class FavoriteController extends Controller
     public function index(Request $request)
     {
         return response()->json([
-            'ids' => $request->user()->favorites()->pluck('listings.id'),
+            'ids' => $request->user()->favorites()->approved()->pluck('listings.id'),
         ]);
     }
 

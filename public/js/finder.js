@@ -280,6 +280,9 @@
     document.head.append(script);
   }
 
+  const directoryLabel = 'Owner hasn’t confirmed details';
+  const directoryBadge = `<span class="badge unclaimed">${directoryLabel}</span>`;
+
   function cardHtml(l) {
     const photo = listingPhotos(l)[0];
     const thumb = photo
@@ -304,7 +307,7 @@
           </div>
           <div class="facts">
             ${l.verified ? '<span class="badge approved">Verified owner</span>' : ''}
-            ${!l.claimed ? '<span class="badge unclaimed">Not yet claimed</span>' : ''}
+            ${!l.claimed ? directoryBadge : ''}
             ${l.price_stale ? '<span class="badge stale">Price may be outdated</span>' : ''}
             ${l.rating ? `<span>${rating}</span>` : ''}
             ${l.claimed || l.rooms_available != null ? roomsBadge(l, ' open') : ''}
@@ -482,7 +485,7 @@
       ${l.nearby_street ? nearbyStreet(l, coords) : ''}
       <div class="tags"><span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
         ${l.verified ? '<span class="badge approved">Verified owner</span>' : ''}
-        ${l.claimed ? roomsBadge(l, ' open') : '<span class="badge unclaimed">Not yet claimed</span>'}
+        ${l.claimed ? roomsBadge(l, ' open') : directoryBadge}
       </div>
       <div class="d-price">${priceText(l)}${l.price_min != null ? ' / month' : ''}</div>
       <div class="d-actions">
@@ -842,7 +845,7 @@
       ['Rooms open', (l) => (l.rooms_available == null ? 'Ask' : l.rooms_available)],
       ['Nearest campus', nearest],
       ['Rating', (l) => (l.rating ? `${l.rating} ★ (${l.reviews_count})` : 'No reviews yet')],
-      ['Status', (l) => (l.claimed ? (l.verified ? 'Verified owner' : 'Owner-run') : 'Not yet claimed')],
+      ['Listing status', (l) => (l.claimed ? (l.verified ? 'Verified owner' : 'Listed by owner') : directoryLabel)],
       ['Amenities', (l) => (l.amenities?.length ? l.amenities.map((a) => esc(a.name)).join(', ') : '—')],
     ];
     return `<table class="cmp-table"><thead><tr><th></th>${items.map((l) => `<th><a href="#place-${l.id}" data-open="${l.id}">${esc(l.name)}</a></th>`).join('')}</tr></thead><tbody>
@@ -1028,7 +1031,7 @@
       const d = l.price_age_days;
       return `<p class="trust warn">Price reported by the community${d == null ? '' : ' ' + (d === 0 ? 'today' : d + ' day(s) ago')}, not confirmed by an owner. Ask before you visit.</p>`;
     }
-    if (!l.claimed) return '<p class="trust warn">Not yet claimed by an owner. Rates, rooms and rules are unconfirmed, so call or message first.</p>';
+    if (!l.claimed) return '<p class="trust warn">Contact the property to check rent and available rooms before you visit.</p>';
     if (l.price_age_days == null) return '<p class="trust warn">The owner has not confirmed this price yet. Ask before you visit.</p>';
     const d = l.price_age_days;
     const when = d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`;
@@ -1065,7 +1068,7 @@
     return `
       <div class="d-sec" id="inquirySec">
         <h3>Contact this place</h3>
-        <p>This place has no owner on Dorm Finder yet, so online inquiries are off. ${l.contact_phone ? 'Call the number above' : 'Check its Facebook page or visit in person'}, and confirm the rate and room before you pay anything.</p>
+        <p>The owner doesn’t manage this listing on DormFinder, so you can’t message them here. ${l.contact_phone ? 'Call the number above to ask about rooms.' : 'Confirm the property and rental terms before paying.'}</p>
         <p style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" id="claimBtn">I own this place — claim it</button></p>
       </div>
       <details class="d-sec report" id="suggestSec">
@@ -1142,7 +1145,7 @@
       <div class="tags">
         <span class="badge">${esc(l.type_label)}</span>
         <span class="badge">${esc(l.gender_label)}</span>
-        ${l.claimed ? roomsBadge(l, ' room(s) open') : '<span class="badge unclaimed">Not yet claimed</span>'}
+        ${l.claimed ? roomsBadge(l, ' room(s) open') : directoryBadge}
         ${l.verified ? '<span class="badge approved" title="An admin confirmed this owner by phone">Verified owner</span>' : ''}
         ${l.rating ? `<span class="badge"><span class="stars">★</span> ${l.rating} (${l.reviews_count})</span>` : ''}
       </div>
@@ -1155,7 +1158,7 @@
       </div>
       ${l.contact_name ? `<p class="muted">Contact: ${esc(l.contact_name)}</p>` : ''}
       ${l.claimed ? inquiryHtml(l) : unclaimedContactHtml(l)}
-      ${l.description ? `<div class="d-sec"><h3>About this place</h3><p>${esc(l.description)}</p></div>` : ''}
+      ${l.claimed && l.description ? `<div class="d-sec"><h3>About this place</h3><p>${esc(l.description)}</p></div>` : ''}
       ${l.amenities.length ? `<div class="d-sec"><h3>Amenities</h3><div class="tags">${l.amenities.map((a) => `<span class="badge">${esc(a.name)}</span>`).join('')}</div></div>` : ''}
       ${l.house_rules ? `<div class="d-sec"><h3>House rules</h3><p>${esc(l.house_rules)}</p></div>` : ''}
       <div class="d-sec">

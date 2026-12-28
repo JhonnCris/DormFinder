@@ -1,6 +1,14 @@
 <?php
 
 return [
+    // Google Maps marked these locations permanently closed. Match the OSM record, never the name alone.
+    'closed_osm_ids' => [
+        'way/1171456610',   // Big Ben Suites, Doña Vicenta
+        'node/5128202823',  // Crystal Dove Dormitel, Mamay Road
+        'way/406207667',    // Divine Savior Dormitory, 102 Juan Luna Street
+        'node/1274038931',  // Piazza Luna Dormitel, 70-A Juan Luna Street
+    ],
+
     // A price not confirmed by the owner for longer than this is flagged as possibly outdated.
     'price_stale_days' => 60,
 

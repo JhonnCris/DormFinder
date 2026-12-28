@@ -37,6 +37,7 @@ class AdminReportController extends Controller
         abort_unless($report->reason === 'claim' && $report->user, 422, 'This is not an ownership claim.');
 
         $listing = $report->listing;
+        abort_if($listing->status === 'closed', 422, 'This location is closed. Confirm it has reopened before approving a claim.');
         abort_if($listing->isClaimed(), 422, 'This place already has an owner.');
 
         DB::transaction(function () use ($report, $listing) {

@@ -98,7 +98,7 @@
         <p id="areaChip" class="chip-note" hidden>Showing only the map area you searched. <button type="button" class="link" id="clearArea">Show all</button></p>
         <div id="list" class="list"></div>
         <button class="btn btn-ghost" id="loadMore" type="button" hidden>Show more places</button>
-        <p class="credit">Places marked <strong>Not yet claimed</strong> come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (© OpenStreetMap contributors). Rates and availability are unconfirmed until the owner claims the place.</p>
+        <p class="credit">Listings marked <strong>Owner hasn’t confirmed details</strong> come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (© OpenStreetMap contributors). Check rent and room availability directly with the property.</p>
       </div>
     </section>
 </main>

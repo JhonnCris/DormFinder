@@ -23,13 +23,6 @@ return [
         'label' => 'See Chejenlou photos on Facebook',
         'notice' => 'Chejenlou’s older room post shows a Blue Sapphire sign. Confirm the building and current rent before booking.',
     ],
-    'way/406207667' => [ // Divine Savior Dormitory, 102 Juan Luna Street
-        'facebook_photo' => '623196923248097',
-        'height' => 535,
-        'url' => 'https://www.facebook.com/divinesaviordorm2016/photos',
-        'label' => 'See Divine Savior photos on Facebook',
-        'notice' => 'Google Maps marks Divine Savior Dormitory as permanently closed and places it about 265 m east of this pin. Check before visiting.',
-    ],
     'way/429008457' => [ // JNNN Boarding House
         'notice' => 'Street View shows the corner of Narra and Molave. Trees partially obscure the building.',
         'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798421261947!6m8!1m7!1sJ6wNr88zXZ2kC6bOP9qhYg!2m2!1d7.090256964297308!2d125.60480433693283!3f291!4f16!5f0.4000000000000002',
@@ -84,24 +77,6 @@ return [
         'street_view' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418662803!5m2!1sen!2sph!6m8!1m7!1sLKxMerdxo2z48-5DL60-Kg!2m2!1d7.065141180392345!2d125.61012586090935!3f84.113235!4f0!5f0.7820865974627469',
         'url' => 'https://www.google.com/maps/@?api=1&map_action=pano&pano=LKxMerdxo2z48-5DL60-Kg&heading=84.113235',
         'label' => 'Open Street View in Google Maps',
-    ],
-    'way/1171456610' => [ // Big Ben Suites, Doña Vicenta
-        'street_view' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418369178!5m2!1sen!2sph!6m8!1m7!1s76TFPA-mTJHWrXIcVDBtaw!2m2!1d7.084166800051116!2d125.6094362714507!3f296.2885!4f0!5f0.7820865974627469',
-        'url' => 'https://www.google.com/maps/@7.0840664,125.6092292,3a,75y,90t/data=!3m8!1e2!3m6!1sCIABIhC49qYs4pZlsIoG6haY2XXc!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Win01SKpwDITqOl65vQ24HkngHQgf0ZK9p1e5RLszwDSqJaUlpmbc-9RRsoklQuGdUslaxpmn_edemYIzrOOIQ5sMk-xfhkr57-mK3o8dDhhDlI2Lr_fj_bt_7kcF1agO-U5ObqOOxpdOQk%3Dw115-h86-k-no!7i1206!8i901',
-        'label' => 'View photo on Google Maps (Feb 2026)',
-        'notice' => 'Google Maps lists Big Ben Suites as permanently closed. This photo shows the former location.',
-    ],
-    'node/5128202823' => [ // Crystal Dove Dormitel, Mamay Road
-        'street_view' => 'https://www.google.com/maps/embed?pb=!4v1798418082214!6m8!1m7!1sH2muSsDQ9NDpxCKNepmkew!2m2!1d7.109099453782655!2d125.63234994048496!3f122.118675!4f0!5f0.7820865974627469',
-        'url' => 'https://www.google.com/maps/@7.1089899,125.6325258,3a,75y,90t/data=!3m8!1e2!3m6!1sVDWymddnOfig1-6cdljmosdEYUs8H0xPFIbYuj8IrW3RbTgyN54qTiEzXf0dA4I!2e9!3e27!6s%2F%2Flh5.googleusercontent.com%2FVDWymddnOfig1-6cdljmosdEYUs8H0xPFIbYuj8IrW3RbTgyN54qTiEzXf0dA4I%3Dw152-h86-k-no!7i4096!8i2304',
-        'label' => 'View photo on Google Maps (Aug 2016)',
-        'notice' => 'Google Maps lists Crystal Dove Dormitel as permanently closed. This photo shows the former location.',
-    ],
-    'node/1274038931' => [ // Piazza Luna Dormitory, Juan Luna Extension
-        'street_view' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418398292!5m2!1sen!2sph!6m8!1m7!1sQNBV1bN4WRKyZGSLPf4hMQ!2m2!1d7.072465397496428!2d125.61809876830768!3f206.94035!4f0!5f0.7820865974627469',
-        'url' => 'https://www.google.com/maps/@?api=1&map_action=pano&pano=QNBV1bN4WRKyZGSLPf4hMQ&heading=206.94',
-        'label' => 'Open Street View in Google Maps',
-        'notice' => 'Google Maps lists Piazza Luna Dormitel as permanently closed. This photo shows the former location.',
     ],
     'way/542683848' => [ // Duhaylungsod Boarding House
         'street_view' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418388608!5m2!1sen!2sph!6m8!1m7!1sDV5v9tmKyaCj2gSR2EnLMQ!2m2!1d7.087767799124278!2d125.49289696557933!3f158.36272!4f0!5f0.7820865974627469',

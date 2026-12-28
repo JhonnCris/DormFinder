@@ -25,10 +25,33 @@ it('finds a nearby dorm by lowercase name and paginates the radius search', func
         ->assertOk()->assertJsonPath('meta.total', 0);
 });
 
+it('withdraws closed locations from cached results and direct links without changing owner listings', function () {
+    $closed = config('davao.closed_osm_ids');
+    config(['davao.closed_osm_ids' => []]);
+    $this->importer->import($this->importer->snapshot());
+    $places = Listing::whereIn('osm_id', $closed)->get();
+    expect($places)->toHaveCount(4);
+    $owner = $places->pop();
+    $owner->forceFill(['source' => 'owner'])->save();
+    $total = Listing::approved()->count();
+    $this->getJson('/api/listings')->assertJsonPath('meta.total', $total);
+
+    config(['davao.closed_osm_ids' => $closed]);
+    $this->importer->archiveClosures();
+    $this->getJson('/api/listings')->assertJsonPath('meta.total', $total - $places->count());
+    $this->importer->import($this->importer->snapshot());
+    foreach ($places as $place) {
+        expect($place->fresh()->status)->toBe('closed');
+        $this->getJson("/api/listings/{$place->id}")->assertNotFound();
+    }
+    $this->getJson("/api/listings/{$owner->id}")->assertOk()->assertJsonPath('data.claimed', true);
+});
+
 it('imports real places without inventing prices or contacts', function () {
     $stats = $this->importer->import($this->importer->snapshot());
 
     expect($stats['created'])->toBeGreaterThan(50);
+    expect(Listing::whereIn('osm_id', config('davao.closed_osm_ids'))->exists())->toBeFalse();
 
     $place = Listing::where('source', 'osm')->first();
     expect($place->price_min)->toBeNull()

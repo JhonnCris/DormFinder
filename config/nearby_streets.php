@@ -5,9 +5,6 @@ return [
     'way/1341231254' => [ // Hori Dormitory
         'embed' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418338223!5m2!1sen!2sph!6m8!1m7!1sXcFzL9zNpbcmGhE3NwNKHg!2m2!1d7.069378375847958!2d125.61627674756137!3f240.31694!4f0!5f0.7820865974627469',
     ],
-    'way/406207667' => [ // Divine Savior Dormitory
-        'embed' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418589095!5m2!1sen!2sph!6m8!1m7!1sFOm5i0huwNQvoKj31N2YVg!2m2!1d7.072340976597914!2d125.61608266992509!3f350.01547!4f0!5f0.7820865974627469',
-    ],
     'way/275371022' => [ // The Crib Ladies Dormitory
         'embed' => 'https://www.google.com/maps/embed?pb=!3m2!1sen!2sph!4v1798418445352!5m2!1sen!2sph!6m8!1m7!1sWMOF-8Ax9_a7Qpxm60ey2Q!2m2!1d7.053393846501291!2d125.59676326292154!3f174.33716!4f0!5f0.7820865974627469',
     ],
