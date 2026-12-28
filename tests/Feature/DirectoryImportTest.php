@@ -47,11 +47,36 @@ it('matches the photo filter to unique imported properties with a preview or a g
                 expect($gallery['street_view'])->toContain('!1s'.$params['pano'].'!');
             }
         }
+        if (isset($gallery['thumbnail'])) {
+            $thumb = $gallery['thumbnail'];
+            expect($thumb['credit'])->toContain('Google Maps')
+                ->and($thumb['alt'])->not->toBeEmpty()
+                ->and($thumb['url'])->toMatch('~^https://lh\d+\.googleusercontent\.com/~')
+                ->and(rawurldecode($gallery['url']))->toContain(substr($thumb['url'], strlen('https:')).'!7i');
+        }
         if (isset($gallery['place_id'])) {
             expect($gallery['url'])->toStartWith('https://www.google.com/maps/')
                 ->and($gallery['place_id'])->toMatch('/^ChIJ[\w-]+$/');
         }
     }
+});
+
+it('keeps nearby streets separate from property images and removes them on claim', function () {
+    $this->importer->import($this->importer->snapshot());
+    $streets = config('nearby_streets');
+    expect(array_intersect_key($streets, config('place_galleries') + config('place_previews')))->toBeEmpty()
+        ->and(Listing::whereIn('osm_id', array_keys($streets))->count())->toBe(count($streets));
+    foreach ($streets as $street) {
+        expect($street['embed'])->toMatch('~^https://www\.google\.com/maps/embed\?pb=.*!6m8!1m7!1s[\w-]+!2m2!1d~');
+    }
+
+    $place = Listing::where('osm_id', array_key_first($streets))->firstOrFail();
+    $uri = '/api/listings/'.$place->id;
+    $this->getJson($uri)->assertOk()->assertJsonPath('data.nearby_street.embed', $streets[$place->osm_id]['embed'])
+        ->assertJsonPath('data.photo_gallery', null)->assertJsonPath('data.photo_previews', []);
+    $this->getJson('/api/listings?with_photos=1&ids[]='.$place->id)->assertOk()->assertJsonPath('meta.total', 0);
+    $place->forceFill(['source' => 'owner'])->save();
+    $this->getJson($uri)->assertJsonPath('data.nearby_street', null);
 });
 
 it('only enables Google media on the finder when a browser key is configured', function () {

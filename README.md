@@ -19,7 +19,9 @@ Search near a campus, narrow the results by distance or budget, then choose a pi
 
 These screenshots show the running app with OpenStreetMap listings in Davao. The example route uses a simulated starting point. Walking times are estimates. Directions open in Google Maps.
 
-Select **With photos** and choose a pin. The preview can show room photos, a public Facebook post or an interactive Google Street View near the pin. Some listings only have a link to a dated photo. Photos and rates can be several years old. Confirm current conditions with the property before booking.
+Select **With photos** and choose a pin. The preview can show a linked thumbnail, room photos, a public Facebook post or a reviewed Street View. Some images are several years old. Confirm current conditions with the property before booking.
+
+When the property cannot be identified in an available panorama, **Explore the street near this pin** opens the neighborhood view separately. These [street views](config/nearby_streets.php) do not qualify a listing for **With photos**.
 
 ## Setup
 
@@ -42,7 +44,7 @@ Test accounts (local only, password `password`): `admin@`, `owner@`, `student@do
   photos are added with owner permission. Admins can attach one with `php artisan listings:add-photo <id> <https-url> --credit="Photo: Owner"`.
 - **External photo previews** use publisher-hosted share thumbnails with links to the source. [The curated list](config/place_previews.php) matches each unclaimed listing by OpenStreetMap feature ID. These images may change or become unavailable. They are excluded from owner uploads and disappear when a listing is claimed.
 - **Map previews** load [reviewed Facebook posts and Street View panoramas](config/place_galleries.php) from their publishers when you select a place. The original links stay available if an embed is blocked or requires sign-in. Use **Suggest a photo** on unclaimed places to submit a photo you have permission to share for admin review.
-- **Optional Google place photos** use the [Places UI Kit](https://developers.google.com/maps/documentation/javascript/places-ui-kit/place-details) for entries with a reviewed `place_id`. Enable Maps JavaScript API and Places UI Kit for a billing-enabled Google Cloud project. Set `GOOGLE_MAPS_BROWSER_KEY` to a public browser key restricted to the site's referrers and required APIs. Requests may incur charges. Without it, the finder keeps Street View where available and links to Google Maps for individual photos.
+- **Optional Google place photos** use the [Places UI Kit](https://developers.google.com/maps/documentation/javascript/places-ui-kit/place-details) for entries with a reviewed `place_id`. Enable Maps JavaScript API and Places UI Kit for a billing-enabled Google Cloud project. Set `GOOGLE_MAPS_BROWSER_KEY` to a public browser key restricted to the site's referrers and required APIs. Requests may incur charges. Without a key, the finder can still display reviewed Street View embeds and credited thumbnails from individual photo links. If a thumbnail stops loading, the full photo link stays visible.
 
 ## Claim flow
 

@@ -198,7 +198,7 @@
   }
 
   function galleryNotice(l) {
-    const notice = l.photo_gallery?.notice;
+    const notice = l.photo_gallery?.notice || l.nearby_street?.note;
     return notice ? `<p class="trust warn">${esc(notice)}</p>` : '';
   }
 
@@ -206,8 +206,16 @@
     const gallery = l.photo_gallery;
     if (!gallery) return '';
     const placePhotos = mapsKey && gallery.place_id;
-    if (inList && (gallery.street_view || gallery.facebook_photo || gallery.facebook_rooms || placePhotos)) {
-      return `<button type="button" class="link photo-link">${cameraIcon}${gallery.street_view && !placePhotos ? 'Preview Street View' : 'Preview photos'}</button>`;
+    const hasPhotos = gallery.facebook_photo || gallery.facebook_rooms || gallery.thumbnail || placePhotos;
+    if (inList && (gallery.street_view || hasPhotos)) {
+      return `<button type="button" class="link photo-link">${cameraIcon}${hasPhotos ? 'Preview photos' : 'Preview Street View'}</button>`;
+    }
+    // Keep the original credit and link usable even when the publisher removes a thumbnail.
+    const thumb = gallery.thumbnail;
+    if (thumb) {
+      return `<a class="photo-link" href="${esc(gallery.url)}" target="_blank" rel="noopener noreferrer">
+        <img loading="lazy" src="${esc(thumb.url)}" alt="${esc(thumb.alt)}">
+        <span>View full photo<br><small>${esc(thumb.credit)}</small></span></a>`;
     }
     return `<a class="photo-link" href="${esc(gallery.url)}" target="_blank" rel="noopener noreferrer">${cameraIcon}${esc(gallery.label)}</a>`;
   }
@@ -215,6 +223,17 @@
   function facebookPhotoUrl(id) {
     const post = encodeURIComponent(`https://www.facebook.com/photo/?fbid=${id}`);
     return `https://www.facebook.com/plugins/post.php?href=${post}&show_text=false&width=350`;
+  }
+
+  function nearbyStreet(l, coords) {
+    const link = `<a class="link" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coords}" target="_blank" rel="noopener noreferrer">Explore nearby Street View on Google Maps</a>`;
+    if (!l.nearby_street) return `${link}<p class="hint">Google Maps may show a nearby street. Coverage varies.</p>`;
+    return `<details class="more-photos" id="nearbyStreet">
+      <summary>Explore the street near this pin</summary>
+      <p class="hint">This panorama may show other buildings. The dorm entrance is unconfirmed.</p>
+      <iframe title="Street near ${esc(l.name)}" class="street-photo" data-src="${esc(l.nearby_street.embed)}" allowfullscreen></iframe>
+      ${link}
+    </details>`;
   }
 
   // Load third-party media only for the selected pin. Keep the source link if embeds are blocked.
@@ -307,7 +326,9 @@
   // Remote photos can break (deleted post, hotlink blocked). Fall back to the letter tile or hide the image.
   document.addEventListener('error', (e) => {
     const img = e.target;
-    if (img.tagName !== 'IMG' || !img.closest('.thumb, .gallery')) return;
+    if (img.tagName !== 'IMG') return;
+    if (img.closest('.photo-link')) return img.remove();
+    if (!img.closest('.thumb, .gallery')) return;
     const thumb = img.closest('.thumb');
     if (thumb) { thumb.textContent = thumb.dataset.initial || ''; thumb.setAttribute('aria-hidden', 'true'); }
     else {
@@ -455,6 +476,7 @@
       ${galleryNotice(l)}
       <figure class="preview-photo"></figure>
       ${galleryPreview(l, photos.length)}
+      ${l.nearby_street ? nearbyStreet(l, coords) : ''}
       <div class="tags"><span>${esc(l.type_label)}</span><span>${esc(l.gender_label)}</span>
         ${l.verified ? '<span class="badge approved">Verified owner</span>' : ''}
         ${l.claimed ? roomsBadge(l, ' open') : '<span class="badge unclaimed">Not yet claimed</span>'}
@@ -471,12 +493,18 @@
         <p class="hint" id="walkCredit" hidden>OSRM · © OpenStreetMap contributors · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Fix the map</a></p>
       </div>
       ${campus ? `<p class="campus">${esc(campus.name)}<br>Estimated walk of ${trip(l, campus).walk} minutes</p>` : ''}
-      ${l.photo_gallery?.street_view ? '' : `<a class="link" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coords}" target="_blank" rel="noopener noreferrer">Explore nearby Street View</a>
-      <p class="hint">Google Maps may show a nearby street. Coverage varies.</p>`}
+      ${l.photo_gallery?.street_view || l.nearby_street ? '' : nearbyStreet(l, coords)}
       ${trustHtml(l)}
       ${l.claimed && l.description ? `<p>${esc(l.description)}</p>` : ''}
       ${l.amenities.length ? `<p>${l.amenities.map(a => esc(a.name)).join(', ')}</p>` : ''}`;
     loadPlaceMedia($('gmp-place-details-compact', panel));
+    const nearby = $('#nearbyStreet', panel);
+    if (nearby) nearby.ontoggle = () => {
+      if (!nearby.open) return;
+      const frame = $('iframe', nearby);
+      frame.src = frame.dataset.src;
+      nearby.ontoggle = null;
+    };
     const roomPhoto = $('#roomPhoto', panel);
     if (roomPhoto) roomPhoto.onchange = () => {
       const frame = $('.facebook-photo', panel);

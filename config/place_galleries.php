@@ -241,6 +241,11 @@ return [
         'label' => 'View photo on Google Maps (Sep 2016)',
     ],
     'way/178609623' => [ // Diamond Dormitel 89
+        'thumbnail' => [
+            'url' => 'https://lh5.googleusercontent.com/5DGq9oU62Zl6-LGhGjcxVJuTMFuYNKSu14Q9TdtLChpM-4HOKUg3BhmQH-M-Ksg=w152-h86-k-no',
+            'alt' => 'Diamond Dormitel 89 sign on the turquoise entrance wall',
+            'credit' => 'Google Maps · Oct 2016',
+        ],
         'place_id' => 'ChIJ-ZkEt1IN-TIRH5w3Cx1N2Ng',
         'url' => 'https://www.google.com/maps/@7.0546444,125.5652493,3a,75y,90t/data=!3m8!1e2!3m6!1s5DGq9oU62Zl6-LGhGjcxVJuTMFuYNKSu14Q9TdtLChpM-4HOKUg3BhmQH-M-Ksg!2e9!3e27!6s%2F%2Flh5.googleusercontent.com%2F5DGq9oU62Zl6-LGhGjcxVJuTMFuYNKSu14Q9TdtLChpM-4HOKUg3BhmQH-M-Ksg%3Dw152-h86-k-no!7i4096!8i2304',
         'label' => 'View photo on Google Maps (Oct 2016)',
@@ -355,6 +360,11 @@ return [
         'label' => 'View photo on Google Maps (Oct 2022)',
     ],
     'node/8226429919' => [ // DMEMS Dormitory
+        'thumbnail' => [
+            'url' => 'https://lh3.googleusercontent.com/grass-cs/AL4_8WjfR6Wv5qHdf6hTaC1z0TEea9HVyrUXm3CYf1gh1bke9GwgSyhYBZqjZJfaZi5QEmbDKAJ3UjQuizmGE4xQVvNGNKEkVvFAlbvU43MkqWzq6AWOf6v9prgIKOhmDDvel7BaNNV6Og=w86-h114-k-no',
+            'alt' => 'Courtyard and dormitory building at DMEMS',
+            'credit' => 'Namit Singh on Google Maps · Jun 2019',
+        ],
         'place_id' => 'ChIJ-6C-up5t-TIRjbRFUNzJJCQ',
         'url' => 'https://www.google.com/maps/@7.0725663,125.6142677,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIDE2f-7xgE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WjfR6Wv5qHdf6hTaC1z0TEea9HVyrUXm3CYf1gh1bke9GwgSyhYBZqjZJfaZi5QEmbDKAJ3UjQuizmGE4xQVvNGNKEkVvFAlbvU43MkqWzq6AWOf6v9prgIKOhmDDvel7BaNNV6Og%3Dw86-h114-k-no!7i3120!8i4160',
         'label' => 'View photo on Google Maps (Jun 2019)',

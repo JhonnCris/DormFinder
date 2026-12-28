@@ -160,6 +160,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gulf);outline:none;bo
 .preview-photo #suggestPhoto{min-height:40px}
 .photo-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:600 14px var(--font-body);color:var(--gulf);text-underline-offset:3px}
 .photo-link svg{flex:none}
+.photo-link img{max-width:50%;height:auto;border-radius:4px}
+.photo-link:has(img){width:100%;gap:12px}
+.photo-link small{font-size:13px;font-weight:400}
 .facebook-photo{display:block;max-width:100%;border:0;margin:12px auto 0}
 .street-photo{display:block;width:100%;height:clamp(210px,30dvh,290px);border:0;border-radius:8px;margin:12px 0 8px}
 .more-photos summary{cursor:pointer;color:var(--gulf);padding:12px 0;font-weight:600}

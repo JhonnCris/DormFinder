@@ -54,6 +54,7 @@ class ListingResource extends JsonResource
             'distance_km'     => isset($this->distance_km) ? round((float) $this->distance_km, 2) : null,
             'photo_previews'  => $claimed ? [] : (config('place_previews')[$this->osm_id] ?? []),
             'photo_gallery'   => $claimed ? null : (config('place_galleries')[$this->osm_id] ?? null),
+            'nearby_street'   => $claimed ? null : (config('nearby_streets')[$this->osm_id] ?? null),
             'photos'          => $this->whenLoaded('photos', fn () => $this->photos->map(fn ($p) => [
                 'id'  => $p->id,
                 'url' => $p->publicUrl(),
