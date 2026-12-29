@@ -1,10 +1,14 @@
-# Dorm/BH Finder – Davao
+# DormFinder · Davao
 
-Map-based finder for dorms, boarding houses and bedspaces near Davao campuses (Laravel 12 + Leaflet/OpenStreetMap).
+Compare dorms, boarding houses and bedspaces near Davao campuses. Start with a school, set a budget and check the walk from campus. If a listing has no reported price, the map leaves it blank instead of showing ₱0.
+
+[Try the campus map](https://jhonncrislerlazar.onrender.com/work/dormfinder/) · [Search tests](tests/Feature/CoreFlowTest.php) · [Account and trust tests](tests/Feature/TrustAndAccountTest.php)
+
+Built with Laravel 12, Leaflet and OpenStreetMap.
 
 ## Interface preview
 
-Search near a campus, narrow the results by distance or budget, then choose a pin to preview a place without leaving the map.
+Select a pin to see the room details without leaving the map.
 
 ![Desktop search showing places within 3 km of Ateneo de Davao University](docs/finder-map.jpg)
 
@@ -46,11 +50,13 @@ Test accounts (local only, password `password`): `admin@`, `owner@`, `student@do
 - **Map previews** load [reviewed Facebook posts and Street View panoramas](config/place_galleries.php) from their publishers when you select a place. The original links stay available if an embed is blocked or requires sign-in. Use **Suggest a photo** on unclaimed places to submit a photo you have permission to share for admin review.
 - **Optional Google place photos** use the [Places UI Kit](https://developers.google.com/maps/documentation/javascript/places-ui-kit/place-details) for entries with a reviewed `place_id`. Enable Maps JavaScript API and Places UI Kit for a billing-enabled Google Cloud project. Set `GOOGLE_MAPS_BROWSER_KEY` to a public browser key restricted to the site's referrers and required APIs. Requests may incur charges. Without a key, the finder can still display reviewed Street View embeds and credited thumbnails from individual photo links. If a thumbnail stops loading, the full photo link stays visible.
 
-## Claim flow
+## How owners claim a listing
 
-Student/owner opens an unclaimed place → "I own this place" (sends a `claim` report) → admin verifies by phone → **Owner dashboard → Reports → Give listing to reporter**.
+Open an unclaimed place and select **I own this place**. This creates a claim report. After verifying the claim by phone, an administrator can assign the listing under **Owner dashboard → Reports → Give listing to reporter**.
 
 ## Filling in prices and photos
+
+A suggested rent or photo goes through review first. The [suggestion controller](app/Http/Controllers/Api/SuggestionController.php) saves the listing change, approval and activity log together.
 
 - **Students** can suggest a price, rooms, phone or photo on any unclaimed place. Admins approve each one under **Owner dashboard → Suggestions**.
 - **Admins** can bulk-add survey data: `php artisan listings:import-csv survey.csv` (columns: `id` or `osm_id` or `name`, `price_min`, `price_max`, `rooms`, `phone`, `photo_url`, `credit`; add `--dry-run` to preview).
